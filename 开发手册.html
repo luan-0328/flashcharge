@@ -1,0 +1,2053 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="source-sha256" content="879052a996efe227c18217e37f37345ce1b190d8b68caef8a1e302b2a5448e76">
+<title>闪充到家 · 项目开发手册</title>
+<style>
+*{box-sizing:border-box}html{--ink:#152e39;--green:#006f61;--line:#dce5e4;--dim:#526773;scroll-padding-top:22px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+aside{position:fixed;width:276px;top:0;bottom:0;background:#f5f8f7;border-right:1px solid var(--line);padding:32px 19px 22px;overflow:auto;z-index:2}
+.brand{display:flex;gap:11px;align-items:center;color:var(--ink);font-size:22px;font-weight:750;letter-spacing:-.8px;margin:0 9px;text-decoration:none}
+.brand svg{width:31px;height:34px}nav{display:grid;gap:2px}
+nav a{font-size:14px;line-height:1.6;padding:9px 10px;border-radius:6px;display:flex;gap:13px;text-decoration:none;color:#334f58}
+nav a:hover{background:#e8efef}nav a.on{background:#d9eee7;font-weight:bold;color:#00594c}
+nav b{font:13px/1.75 Consolas,monospace;color:#55737d}
+input{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #bccdca;border-radius:5px;margin:24px 0 12px}
+button{border:1px solid var(--line);background:white;color:var(--green);border-radius:5px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+button:hover{background:#e3f2ed}
+#matches{font-size:13px;color:#47635f;margin:0 0 12px}#matches a{display:block;text-decoration:none;color:#11584d;padding:8px 3px;border-bottom:1px solid var(--line);line-height:1.65}
+#matches small{display:block;color:#58726f}
+main{margin-left:276px;padding:34px 5vw 120px;max-width:1360px}
+header{display:flex;align-items:center;justify-content:space-between;font:600 13px/1.6 Consolas,monospace;color:#526773;letter-spacing:1px}
+h1{font-size:clamp(30px,3vw,46px);letter-spacing:-1px;margin:30px 0 12px;line-height:1.3}
+blockquote{margin:10px 0 34px;font-size:14px;color:#576c77}
+p{margin:14px 0}strong{color:#103e41}section{margin-top:58px}
+h2{border-top:2px solid #174854;font-size:25px;line-height:1.45;margin:0 0 26px;padding-top:24px}
+h2 small{font:600 19px Consolas,monospace;color:var(--green);margin-right:16px}
+h3{font-size:19px;line-height:1.6;margin:32px 0 12px;color:#00695c}
+ul,ol{padding-left:1.45em}li{padding-left:4px;margin:9px 0}li::marker{color:var(--green);font-weight:bold}
+.sheet{overflow:auto;margin:17px 0 24px;border:1px solid var(--line);border-radius:7px}
+main a{color:#00695c;text-underline-offset:3px}
+.arch{margin:18px 0 28px;break-inside:avoid;line-height:1.5}
+.arch>div{display:grid;grid-template-columns:112px 1fr;background:#f3f7f7;border:1px solid #dce6e6;border-radius:8px;align-items:center;position:relative;margin-bottom:14px}
+.arch>div:nth-child(3){background:#e1f4ed;border-color:#9acfbf}
+.arch>div:not(:last-child)::after{content:"";position:absolute;height:14px;bottom:-15px;left:55px;border-left:2px solid #87b7af}
+.arch b{text-align:center;color:#17685d;font-size:14px}
+.arch>div>div{padding:0 18px;border-left:1px solid #b6cfcc;margin:10px 0}
+.arch p{margin:3px 0 0;color:#455e65;font-size:14px}
+@media(max-width:620px){.arch>div{grid-template-columns:76px 1fr}.arch>div:not(:last-child)::after{left:37px}.arch>div>div{padding:0 10px}.arch strong{font-size:14px}.arch p,.arch b{font-size:13px}}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.75;min-width:610px}
+th,td{vertical-align:top;text-align:left;padding:10px 13px;border-bottom:1px solid #e3ebea;word-break:normal}
+th{background:#eaf3f0;color:#174b43;font-weight:600;white-space:nowrap}
+td:first-child{font-weight:550;min-width:80px;color:#1f4751}
+tr:nth-child(even){background:#f8faf9}tr:last-child td{border:none}tr:hover{background:#eff9f5}
+code{font: .91em/1.6 Consolas,"Microsoft YaHei UI",monospace;color:#045c51;background:#eef5f2;padding:2px 5px;border-radius:4px}
+pre{padding:20px;background:#112e38;color:#effaf7;border-radius:7px;overflow:auto;font:14px/1.75 Consolas,"Microsoft YaHei UI",monospace}
+pre code{font:inherit;color:inherit;background:none;padding:0}
+mark{background:#ffe4a0;color:#233536}footer{margin-top:60px;border-top:1px solid var(--line);padding-top:18px;color:#607782;font-size:13px}
+#menu{display:none}#progress{position:fixed;top:0;height:3px;left:0;background:#139579;z-index:5}
+@media(max-width:900px){
+aside{transform:translateX(-101%);width:min(308px,88vw);padding-top:64px;box-shadow:5px 0 22px #11343a22}
+body.open aside{transform:none}#menu{display:block;position:fixed;top:12px;left:16px;z-index:4;box-shadow:0 2px 12px #162e3920}
+main{margin:0;padding:64px 18px 76px}h2{font-size:22px}h3{font-size:18px}body{font-size:15px}html{scroll-padding-top:58px}
+table{min-width:540px}header{font-size:11px}pre{font-size:13px}}
+@page{size:A4;margin:16mm 14mm}
+@media print{
+.arch>div{grid-template-columns:80px 1fr;margin-bottom:6px}.arch>div>div{margin:4px 0}.arch>div::after{display:none}.arch p,.arch b{font-size:8.5pt}
+aside,button,#menu,#progress{display:none}main{margin:0;padding:0;max-width:none}body{font:10pt/1.55 "Microsoft YaHei UI",sans-serif}
+h1{font-size:24pt}section{margin-top:18pt}section+section{break-before:page}
+h2,h3{break-after:avoid;margin:12pt 0 7pt;padding:0}h2{font-size:16pt;padding-top:9pt}h3{font-size:12pt}
+tr,pre{break-inside:avoid}pre{white-space:pre-wrap;overflow:visible;color:#12373c;border:1px solid #bbc;font-size:8pt;padding:8pt}
+.sheet{overflow:visible;border:none;margin:10pt 0}table{min-width:0;font-size:8.5pt;line-height:1.5}th,td{border:1px solid #c8d7d6!important;padding:4pt;min-width:0!important;white-space:normal}thead{display:table-header-group}
+mark{background:none}code{white-space:normal}pre code{white-space:pre-wrap}footer{margin-top:18pt}}
+</style></head>
+<body id="top"><div id="progress"></div><button id="menu" aria-controls="toc" aria-expanded="false">目录 · 搜索</button>
+<aside id="toc"><a class="brand" href="#top"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#0b7565" d="M2 10 Q2 2 10 2 H30 L22 13 H11 L2 27Z"/><path fill="#1ca283" d="M11 16H30L13 35L16 23H6Z"/></svg>FlashCharge</a>
+<input type="search" placeholder="搜索本手册" id="q" aria-label="搜索本手册"><div id="matches" aria-live="polite"></div>
+<nav><a href="#c01"><b>01</b>交付范围与产品决策</a><a href="#c02"><b>02</b>用户旅程与页面验收</a><a href="#c03"><b>03</b>技术架构与服务边界</a><a href="#c04"><b>04</b>统一业务规则与状态机</a><a href="#c05"><b>05</b>调度、并发与资源管理</a><a href="#c06"><b>06</b>模拟充电与计费恢复</a><a href="#c07"><b>07</b>数据库与缓存设计</a><a href="#c08"><b>08</b>接口契约与前端协作</a><a href="#c09"><b>09</b>事件、推送与可靠性</a><a href="#c10"><b>10</b>工程结构、环境与上线准备</a><a href="#c11"><b>11</b>测试数据与验收设计</a><a href="#c12"><b>12</b>实施计划与项目管理</a></nav></aside>
+<main><header><span>FLASHCHARGE　/　V1.4</span><a href="#c03">技术架构</a><button id="print">打印或存为 PDF</button></header>
+<h1>闪充到家项目开发手册</h1><blockquote>
+<p>FlashCharge · V1.4 工程骨架 · 本地启动见 10.3，其余业务按里程碑实现。尚无上线服务或实测性能数据。</p>
+</blockquote>
+<p><strong>项目目标</strong>　让一位停在安全位置的车主，从请求应急补电到拿到明细账单，能够随时知道谁来、何时到、已充多少、应付多少。即使两名司机同时接单、服务重启或消息重复，也能查清订单、资金和电量的去向。</p>
+<p><strong>首个完整场景</strong>　同一服务商的两台合格车辆参与一笔 20 kWh 救援。车主预付 50 元，司机交付 12.6 kWh 后提前结束，车主实付 38.90 元，收到 11.10 元模拟退款。车辆可接单，冻结电量归零，整条链路能按订单号追溯。</p>
+<p><strong>工作目录</strong>　全部新增源码、脚本、配置样例、测试、设计和运行说明均放在 <code>D:\code\alibaba\flashcharge</code> 内。以本文件为规范源，离线阅读版由它生成。章节内的表名、路径、端口和工期是开发约定。发生变更时同步更新相关接口、用例和版本记录。</p>
+<p><strong>阅读顺序</strong>　技术架构见第 3 章，环境与版本见第 10 章，排任务看第 12 章，联调查第 8、9 章，处理故障查第 5、6、10 章，验收用第 11 章的固定样本。离线版按 / 搜索。更新 README 后，按 <code>docs/build.mjs</code> 文件头说明生成阅读版。</p>
+<section id="c01"><h2><small>01</small>交付范围与产品决策</h2><h3 id="c01-1">1.1 首发用户与场景</h3>
+<p>首发试点限定单城市、单服务商一张订单、国标直流接口、已停稳且允许作业的停车点。一个运营平台可管理多个服务商。司机携带绑定的移动充电车上门，车主按预估上限预付，系统按本次实际交付结算。演示使用虚构人员、模拟轨迹、模拟充电和模拟支付。现场作业、道路救援资质、真实设备控制及真实资金清算均不在 V1 交付范围。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>首要任务</th>
+<th>完成标志</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>车主</td>
+<td>选车、标记位置、查看报价、支付、等待、结束充电</td>
+<td>可查充电明细与退款结果</td>
+</tr>
+<tr>
+<td>司机</td>
+<td>绑定车、上线、接邀、出发、签到、充电、报障</td>
+<td>任务结束且车辆资源正确释放</td>
+</tr>
+<tr>
+<td>服务商</td>
+<td>维护站点、车辆、司机资格和运营状态</td>
+<td>可解释每辆车为什么可接或不可接</td>
+</tr>
+<tr>
+<td>平台管理员</td>
+<td>查看异常、对账、恢复失败环节</td>
+<td>每次干预有操作者、原因、前后状态和证据</td>
+</tr>
+</tbody></table></div>
+<p>首发账号按单一角色登录，服务商和司机由平台邀请或种子数据创建。禁止注册请求自选高权限角色。车主可登记多辆车，每辆车同一时刻只允许一笔未结束的救援。</p>
+<h3 id="c01-2">1.2 版本取舍</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>内容</th>
+<th>取舍理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P0 首发必交</td>
+<td>四角色基本页面、报价预付、自动派单、抢单、到达确认、模拟计量、退款、资源释放、异常恢复</td>
+<td>完成一笔服务并能处理失败</td>
+</tr>
+<tr>
+<td>P0 首发必交</td>
+<td>单点地图或坐标夹具、救援位置更新、进度推送及断线恢复、调度决策记录</td>
+<td>车主能跟踪，运营能解释</td>
+</tr>
+<tr>
+<td>P1 完成主线后</td>
+<td>路网 ETA 对比、积分评价、司机故障后自动改派、服务商收益报表</td>
+<td>先用实际样本判断收益</td>
+</tr>
+<tr>
+<td>暂缓</td>
+<td>购物车、多单拼车、商户逐单审核、秒杀、优惠券、补差价、跨城、设备协议、真实支付</td>
+<td>与首发应急救援闭环无直接依赖</td>
+</tr>
+</tbody></table></div>
+<p><strong>首发业务决策</strong>　服务商预先开放站点并接受平台统一费率，用户选择补电量，平台自动匹配合格车辆。报价不绑定一家店，成交时记录实际服务商。首版不对里程、时段额外收费，车辆调度变化不会改价。预付余额不足以支持继续充电时停止，V1 不产生欠款。</p>
+<h3 id="c01-3">1.3 差异化功能</h3>
+<ol>
+<li><strong>可解释派单</strong>。司机能看到订单距离、需求电量和邀请有效期。运营能回看每轮半径、过滤原因、排序依据、选中车辆与最终到达时间。车主只看到是否匹配成功及预计到达范围。</li>
+<li><strong>三项对账</strong>。每笔订单关联收退款、充电会话、车辆电量流水。异常页明确显示哪一项不平、最后一次成功步骤以及允许执行的修复动作。</li>
+<li><strong>可重放演示</strong>。固定一组车辆、时间和位置，复现最近车辆电量不足、两人抢单、充电中重启、结算消息重复。模拟时钟与生产计费逻辑隔离，录屏和面试演示可重复。</li>
+</ol>
+<h3 id="c01-4">1.4 怎么判断成功</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>定义</th>
+<th>首发验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重复分配数</td>
+<td>同单多有效绑定、同司机或同车多有效任务</td>
+<td>并发测试为 0</td>
+</tr>
+<tr>
+<td>账单差额</td>
+<td>已收分 − 成功退款分 − 最终应收分</td>
+<td>每笔终态订单等于 0</td>
+</tr>
+<tr>
+<td>电量差额</td>
+<td>期初 Wh + 补能 Wh − 实际交付 Wh − 期末 Wh</td>
+<td>测试批次每辆车等于 0</td>
+</tr>
+<tr>
+<td>自动恢复</td>
+<td>中断解除后未完成任务重新推进</td>
+<td>常规单次故障在两轮补偿扫描内重试，不可判定项进入异常队列</td>
+</tr>
+<tr>
+<td>调度质量</td>
+<td>首轮有候选比例、成功接单时间、拒绝原因分布</td>
+<td>用同一批样本比较两种策略，报告样本数及原始值</td>
+</tr>
+</tbody></table></div>
+</section><section id="c02"><h2><small>02</small>用户旅程与页面验收</h2><h3 id="c02-1">2.1 车主操作</h3>
+<ol>
+<li>登录后选择车辆。没有档案时先补车型、接口、可用电池容量。输入当前电量百分比，确认车已停稳、停车点可进入。高风险地点提示联系专业道路救援，禁止自动派车。</li>
+<li>选择定位或拖动标记，填写停车区、柱号等补充说明。定位失败可手填选点，地图密钥缺失时本地演示允许选预置坐标。明确展示坐标来源和精度限制。</li>
+<li>选 10、20、40 kWh，展示当前可补上限、附近合格车数量、费率、预付上限和报价倒计时。无合格车时不收款，可刷新或修改需求。</li>
+<li>支付后跳转救援进度。等待超出展示时间时查询权威快照，不自动再发支付。派单无果显示全额退款进度。</li>
+<li>接单后展示司机脱敏称呼、车辆尾号、预计时间、位置更新时间。到达后显示一次性确认码。充电时展示累计 kWh、已用时、当前功率、预计实付，允许提前结束。</li>
+<li>结束页展示预付、实际充电量、服务费、电费、退款及状态时间线。退款异常保留订单和工单入口，不将“退款处理中”显示为已到账。</li>
+</ol>
+<h3 id="c02-2">2.2 各端最小页面清单</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>必要操作与字段</th>
+<th>空态、异常或权限要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公共登录与个人中心</td>
+<td>注册、登录、刷新、退出、角色菜单</td>
+<td>冻结后拒绝刷新，清除敏感缓存</td>
+</tr>
+<tr>
+<td>车主车辆与地址</td>
+<td>新增、编辑、停用、设默认</td>
+<td>订单引用历史快照，修改档案不改原单</td>
+</tr>
+<tr>
+<td>车主呼叫与报价</td>
+<td>位置、接口、目标量、服务范围、预付</td>
+<td>坐标无效、电量超限、无车、报价过期</td>
+</tr>
+<tr>
+<td>车主订单与账单</td>
+<td>支付、取消、跟踪、确认码、结束、明细</td>
+<td>刷新恢复，重复提交复用同一业务键</td>
+</tr>
+<tr>
+<td>司机工作台</td>
+<td>绑定、上线、心跳、邀请列表、接单</td>
+<td>过期邀请禁用，状态变更重新查询</td>
+</tr>
+<tr>
+<td>司机任务</td>
+<td>出发、导航、到达、输入确认码、启动、停机、报障</td>
+<td>定位过期不能签到，报障必须选原因</td>
+</tr>
+<tr>
+<td>服务商运力台</td>
+<td>站点开关、司机资质、车辆、电量、绑定、补能</td>
+<td>执行中禁止改绑和手工改余额</td>
+</tr>
+<tr>
+<td>运营调度记录</td>
+<td>按单号查每轮时间、候选、拒绝原因、最终归属</td>
+<td>禁止跨租户读取司机联系方式</td>
+</tr>
+<tr>
+<td>运营异常处理</td>
+<td>按单号对账、领取、重试、核验关闭</td>
+<td>无证据禁止强制完成，重复点击幂等</td>
+</tr>
+</tbody></table></div>
+<h3 id="c02-3">2.3 取消与救助边界</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>时点</th>
+<th>允许发起人</th>
+<th>业务后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未支付</td>
+<td>车主、超时任务</td>
+<td>关闭，无退款，无车辆占用</td>
+</tr>
+<tr>
+<td>已付待分配</td>
+<td>车主、调度到期</td>
+<td>取消，全退，封闭尚未确认的占用</td>
+</tr>
+<tr>
+<td>已接单至到达</td>
+<td>车主、司机故障、平台</td>
+<td>首版均全退，归还预占，故障车转维修；车主可重新下单</td>
+</tr>
+<tr>
+<td>已请求启动</td>
+<td>系统恢复流程</td>
+<td>禁止普通取消。先确认是否已产生会话，再停止或回滚启动</td>
+</tr>
+<tr>
+<td>充电中</td>
+<td>车主、当前司机、自动达标、设备异常</td>
+<td>走结束计量流程，按可信交付量结算；无可信终值进入核验</td>
+</tr>
+<tr>
+<td>已完成或已取消</td>
+<td>原请求重放</td>
+<td>返回原结果，不能再次退款或扣电</td>
+</tr>
+</tbody></table></div>
+</section><section id="c03"><h2><small>03</small>技术架构与服务边界</h2><p><strong>技术主线</strong>　Java 21 LTS、Spring Boot 4.0.11、Spring Cloud 2025.1.6、Spring Cloud Alibaba 2025.1.0.0、Nacos 3.1.1、Vue 3 和 TypeScript。采用五个业务服务加一个网关。网关处理连接与认证，业务服务各自提交 MySQL 本地事务，RabbitMQ 传递需要可靠处理的事实，Redis 负责可重建的高频位置数据。</p>
+<p><strong>选型口径</strong>　优先选择仍有社区维护、可通过官方依赖清单对齐、团队能独立排障的稳定技术线。每个场景只设一套默认实现。Java 核心组合由根 pom.xml 管理，tests/compatibility/pom.xml 继承同一版本配置，具体检查步骤见 10.2。其他组件按 M0 联调结果锁定。</p>
+<h3 id="c03-1">3.0 技术架构总览</h3>
+<figure class="arch" aria-label="技术架构总览"><div><b>四端应用</b><div><strong>Vue 3 · TypeScript · Vite</strong><p>车主与司机优先适配手机，服务商与运营优先适配桌面</p></div></div><div><b>接入层</b><div><strong>Nginx · Spring Cloud Gateway</strong><p>同源 HTTPS 与 WSS，路由、身份校验、限流及追踪</p></div></div><div><b>业务层</b><div><strong>user · fleet · order · dispatch · charging</strong><p>各服务只写本域，订单服务裁决分配，充电服务提供唯一终值</p></div></div><div><b>服务通信</b><div><strong>HTTP Service Clients · RabbitMQ</strong><p>查询与立即决议走 HTTP，已发生的业务事实异步发布</p></div></div><div><b>数据层</b><div><strong>MySQL · Redis</strong><p>五个独立业务库，一个隔离的 Redis 环境，位置缓存可重建</p></div></div><div><b>运行保障</b><div><strong>Nacos · Compose · Actuator · Micrometer</strong><p>服务注册与配置、组合部署、健康检查、指标与关联日志</p></div></div></figure>
+<h3 id="c03-2">3.1 服务、数据与约束</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>服务</th>
+<th>端口 / 库</th>
+<th>唯一写入权</th>
+<th>对外承诺</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>gateway-service</td>
+<td>8080 / 无业务库</td>
+<td>无业务事实</td>
+<td>统一入口、令牌检查、路由、限流、追踪</td>
+</tr>
+<tr>
+<td>user-service</td>
+<td>8101 / flash_user</td>
+<td>账号、角色、车主车辆与地址</td>
+<td>返回已校验归属的档案快照</td>
+</tr>
+<tr>
+<td>fleet-service</td>
+<td>8102 / flash_fleet</td>
+<td>服务商、站点、司机、救援车、绑定、电量及位置</td>
+<td>判断资格、占用与释放、提供候选车</td>
+</tr>
+<tr>
+<td>order-service</td>
+<td>8103 / flash_order</td>
+<td>报价、订单、最终分配、收退款、费用明细</td>
+<td>决定谁接了哪一单以及最终应收</td>
+</tr>
+<tr>
+<td>dispatch-service</td>
+<td>8104 / flash_dispatch</td>
+<td>调度轮次、候选、邀请、抢单尝试</td>
+<td>决定通知谁、何时结束本轮，协调抢单</td>
+</tr>
+<tr>
+<td>charging-service</td>
+<td>8105 / flash_charging</td>
+<td>会话、计量、暂停恢复、最终读数</td>
+<td>只生成一份不可重复计费的终值</td>
+</tr>
+</tbody></table></div>
+<p>五个业务库可部署在一个 MySQL 实例。为每个服务分别授权，禁止跨库 JOIN、跨服务复用 Mapper 或持有数据库锁等待 HTTP。跨域查询使用 DTO、快照或事件。管理员查询通过各服务只读接口聚合，不能直接改库。车主车辆与移动充电车分别使用 <code>ownerVehicleId</code> 和 <code>rescueVehicleId</code>。</p>
+<h3 id="c03-3">3.2 调用关系</h3>
+<pre><code class="language-text">车主 / 司机 / 服务商 / 运营
+          │ HTTPS、WSS
+       gateway
+          ├─ user ────────── 身份、车主车辆
+          ├─ fleet ───────── 附近车辆、资源账本
+          ├─ order ───────── 报价时读 user 与 fleet
+          ├─ dispatch ────── 选车读 fleet，抢单写 fleet 和 order
+          └─ charging ────── 接收启动授权，生成计量事实
+
+order    ── 支付成功 ────────────&gt; dispatch
+order    ── 分配确认 / 取消 ─────&gt; dispatch、fleet
+order    ── 启动充电授权 ────────&gt; charging
+charging ── 开始 / 暂停 / 恢复 ──&gt; order
+charging ── 最终计量 ────────────&gt; order、fleet
+fleet    ── 电量结清 / 释放 ─────&gt; order
+</code></pre>
+<p>需要即时结果的校验、预占和分配采用 Spring HTTP Service Clients。跨域事实通过 RabbitMQ 和本地消息表传播。WebSocket 仅提醒界面更新，不能替代数据库、支付回执或消息队列。禁止在一个本地事务中串联抢单、预占和订单分配。</p>
+<h3 id="c03-4">3.3 请求链路与框架分工</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>默认技术</th>
+<th>在本项目中的用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>浏览器</td>
+<td>Vue 3 组合式 API、TypeScript strict、Vue Router、Pinia、Vite</td>
+<td>单个前端按角色懒加载。Pinia 保存会话与进行中订单引用，退款和计量展示以服务端快照为准</td>
+</tr>
+<tr>
+<td>交互与地图</td>
+<td>Element Plus、原生 Fetch / WebSocket、高德 JS API 适配器</td>
+<td>后台表单、筛选与明细用组件库；移动页使用响应式布局。HTTP 封装统一处理幂等键、一次刷新、超时和 traceId</td>
+</tr>
+<tr>
+<td>入口</td>
+<td>Nginx、Gateway Server WebFlux、Reactor Netty</td>
+<td>演示环境 Nginx 提供静态资源和 TLS，转发 /api 与 /ws。网关走非阻塞过滤器，不装 JDBC、MVC 或业务 Mapper</td>
+</tr>
+<tr>
+<td>身份</td>
+<td>Spring Security、OAuth2 Resource Server、JWT</td>
+<td>user 用标准编码器验证口令、签发短期访问令牌和轮换刷新凭据。网关与五个服务各自验签，业务层再校验归属。无需独立授权服务器</td>
+</tr>
+<tr>
+<td>业务 HTTP</td>
+<td>Spring MVC、嵌入式 Tomcat、Jakarta Validation、Jackson</td>
+<td>五个业务服务采用同步事务模型，参数校验与统一异常映射放在入口。金额、ID、UTC 时间按 4.1 做序列化契约测试</td>
+</tr>
+<tr>
+<td>服务间访问</td>
+<td>HTTP Service Clients、RestClient、Spring Cloud LoadBalancer、Nacos Discovery</td>
+<td><code>@HttpExchange</code> 声明契约。阻塞调用仅位于业务服务。按服务名选择实例，读写超时和重试见 8.4</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>MyBatis-Plus、HikariCP、MySQL InnoDB、Flyway</td>
+<td>单表 CRUD 使用 Mapper，资源锁、幂等决议和账本显式写 SQL。每库独立迁移历史、单独的运行账号和迁移账号</td>
+</tr>
+<tr>
+<td>位置与限流</td>
+<td>Spring Data Redis、Lettuce、GEO、ZSet、Lua</td>
+<td>位置与序号原子检查，网关按调用主体限流。令牌撤销、限流和定位分别定义失效策略，见 7.6</td>
+</tr>
+<tr>
+<td>领域消息</td>
+<td>Spring AMQP、RabbitMQ、Outbox / Inbox</td>
+<td>支付后触发调度、计量结束扇出到交易和运力。用确认机制、业务唯一约束和到期扫描覆盖丢失与重复</td>
+</tr>
+<tr>
+<td>任务与推送</td>
+<td>Spring Scheduling、Spring WebSocket</td>
+<td>时间到期由数据库截止字段裁决，多个实例用领取租约协作。订阅失败取 HTTP 快照，不依赖客户端在线</td>
+</tr>
+<tr>
+<td>契约</td>
+<td>springdoc-openapi、OpenAPI 3、JSON Schema</td>
+<td>各 MVC 服务导出文档并入库，联调按差异审查接口变更。事件样本和 schema 与生产者同版本，管理文档仅内网开放</td>
+</tr>
+</tbody></table></div>
+<p><strong>示例路径</strong>　车主发起 <code>POST /api/v1/quotes</code>，网关校验访问令牌，order 通过服务契约读取 user 中本人车辆和 fleet 中合格候选。两次查询结束后再以本地事务保存报价，返回价格快照。支付成功后通过 outbox 发 <code>order.paid</code>。dispatch 创建任务并推送邀请。即使 WebSocket 已断开，司机仍能用邀请列表接单。</p>
+<h3 id="c03-5">3.4 服务依赖与代码组织</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>工程</th>
+<th>必需能力</th>
+<th>禁止的依赖或操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>gateway-service</td>
+<td>WebFlux 网关、Security、响应式 Redis、Actuator</td>
+<td>不加载 MVC、MyBatis、数据库连接池，不在事件循环执行阻塞调用</td>
+</tr>
+<tr>
+<td>user-service</td>
+<td>MVC、Security、MyBatis、令牌签发和撤销</td>
+<td>不保管救援车电量，不消费调度业务消息</td>
+</tr>
+<tr>
+<td>fleet-service</td>
+<td>MVC、MyBatis、Redis GEO、AMQP、位置推送</td>
+<td>不根据缓存余额承诺接单，不改订单状态</td>
+</tr>
+<tr>
+<td>order-service</td>
+<td>MVC、MyBatis、HTTP 客户端、AMQP、计费与补偿</td>
+<td>不计算设备终值，不控制其他服务的数据库事务</td>
+</tr>
+<tr>
+<td>dispatch-service</td>
+<td>MVC、MyBatis、HTTP 客户端、AMQP、邀请推送</td>
+<td>不自行认定超时请求失败，不直接扣电</td>
+</tr>
+<tr>
+<td>charging-service</td>
+<td>MVC、MyBatis、AMQP、可注入 Clock、进度推送</td>
+<td>不结算资金，不通过前端上报时间计算费用</td>
+</tr>
+</tbody></table></div>
+<p>各业务工程都接入认证、迁移和健康检查。API 包只公开 DTO、错误码及调用契约。接口放在提供方契约包，超时、身份、指标和实例选择由调用方配置。<code>flash-common</code> 按需引用，禁止一个公共 starter 向所有工程拉入整套 Web、数据库和消息依赖。</p>
+<h3 id="c03-6">3.5 部署拓扑与异常隔离</h3>
+<pre><code class="language-text">浏览器 ── HTTPS/WSS ── Nginx :443 ── 静态文件 /flash-web
+                          └─────── /api、/ws → gateway :8080
+                                        └── 内网五个业务进程 :8101～8105
+                                              ├─ 每个服务仅连自己的 MySQL 库
+                                              ├─ Redis 位置、会话和限流
+                                              └─ RabbitMQ 业务队列
+运维入口 ── 私网 ── 健康检查、日志、消息管理、可选注册中心
+</code></pre>
+<ul>
+<li><strong>开发</strong>　Compose 启动 MySQL、Redis 和 RabbitMQ，IDE 运行本次需要的 Java 服务，Vite 代理到 gateway。完整联调增加 Nacos；离线单测显式关闭其注册和配置功能，用本地实例清单替代。容器之间使用 Compose DNS，不使用指向自身的 localhost。</li>
+<li><strong>联调</strong>　网关与五个业务服务使用 Nacos Discovery 和 Config，按环境分 namespace，同一环境统一 group。显式设置 <code>spring.cloud.nacos.server-addr</code>，用 <code>spring.config.import=nacos:flashcharge.properties?group=FLASHCHARGE</code> 导入必需配置。网关 <code>lb://fleet</code> 与业务端 <code>http://fleet</code> 共用服务名，后者安装 LoadBalancer 拦截器。启用鉴权、注入专用凭据。必需配置缺失时启动失败，不自动切到静态地址。</li>
+<li><strong>演示</strong>　前端生产构建交给 Nginx，路由保留 WebSocket Upgrade 头，连接超时大于心跳间隔。只公开 HTTPS 入口，MySQL、Redis、MQ、Nacos 及管理端点均在私网。单实例演示不承诺高可用。</li>
+<li><strong>故障隔离</strong>　地图不可用可回退估算。位置失效不接受新匹配。MQ 不可用时已提交业务留在 outbox，恢复后按真实截止时间推进。订单、预占、计量和退款写入结果不明时先查业务键，禁止返回假成功。</li>
+</ul>
+<h3 id="c03-7">3.6 工程质量与运维证据</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>工具与实现</th>
+<th>进入下一阶段的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编译与依赖</td>
+<td>Maven Wrapper、Enforcer、Boot 父 POM、Cloud 与 Alibaba BOM、npm 锁文件</td>
+<td>JDK 版本一致，依赖树无混用 Boot 3/4 和重复 starter，前端可执行 npm ci</td>
+</tr>
+<tr>
+<td>业务单测</td>
+<td>JUnit Jupiter、Mockito、固定 Clock</td>
+<td>不依赖网络验证边界电量、时间、幂等键、费率和状态转换</td>
+</tr>
+<tr>
+<td>数据与消息集成</td>
+<td>Testcontainers 启动真实 MySQL、Redis 和 RabbitMQ</td>
+<td>实测唯一约束、条件更新、位置脚本、重投和 ACK，内存数据库不能代替这些用例</td>
+</tr>
+<tr>
+<td>页面与契约</td>
+<td>vue-tsc、Vitest、Playwright、OpenAPI 差异检查</td>
+<td>四角色权限、手机端布局、断线恢复和 T01 账单断言通过</td>
+</tr>
+<tr>
+<td>持续集成</td>
+<td>GitHub Actions 或同等 CI 执行同一套仓库脚本</td>
+<td>每次合并运行后端 verify、前端类型检查/测试/构建、迁移与契约检查；演示前跑端到端回归</td>
+</tr>
+<tr>
+<td>可观测性</td>
+<td>SLF4J、Logback、Actuator、Micrometer Observation</td>
+<td>HTTP 与 MQ 传递追踪上下文，使用 orderId 串联异步重试。Prometheus 仅在需要聚合指标时启用</td>
+</tr>
+<tr>
+<td>压测</td>
+<td>JMeter 非 GUI 运行、只读对账脚本</td>
+<td>报告含环境、样本、延迟分位、业务冲突与差异数，见 11.3</td>
+</tr>
+</tbody></table></div>
+<h3 id="c03-8">3.7 兼容性决策与官方依据</h3>
+<ol>
+<li><strong>Spring 主线</strong>　按 <a href="https://spring.io/projects/spring-cloud">Spring Cloud 兼容表</a>和 <a href="https://sca.aliyun.com/docs/2025.x/overview/version-explain/">Spring Cloud Alibaba 版本说明</a>选择 Boot 4.0.x ＋ Cloud 2025.1.x ＋ Alibaba 2025.1.0.0。官方表列举的基准配对为 4.0.0 与 2025.1.0，本项目在同一分支采用 4.0.11 与 2025.1.6，补丁组合由 10.2 的本地测试核实。JDK 21 满足 <a href="https://docs.spring.io/spring-boot/4.0/system-requirements.html">Boot 4.0 系统要求</a>。</li>
+<li><strong>客户端</strong>　<a href="https://docs.spring.io/spring-cloud-openfeign/reference/">Spring Cloud OpenFeign</a> 已进入功能完备维护阶段，官方推荐 HTTP Service Clients。新接口只维护一份声明，参照 <a href="https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html">LoadBalancer 集成说明</a>绑定服务名。</li>
+<li><strong>维护期限</strong>　<a href="https://api.spring.io/projects/spring-boot/generations">Spring Boot 官方支持周期</a>列出的 4.0.x 社区支持截止日为 <strong>2026-12-31</strong>。本组合用于本地开发和求职演示。到期前重新核对 Alibaba 兼容矩阵，正式上线前迁至仍受维护且通过回归的组合，或确认已有适用的延长支持。禁止通过关闭兼容性校验、强行覆盖传递依赖来升级。</li>
+<li><strong>数据与 Web</strong>　<a href="https://baomidou.com/getting-started/install/">MyBatis-Plus 安装说明</a>区分 Boot 4 starter。<a href="https://springdoc.org/#what-is-the-compatibility-matrix-of-springdoc-openapi-with-spring-boot">springdoc 版本矩阵</a>按 Boot 小版本选型。前端依据 <a href="https://nodejs.org/en/about/previous-releases">Node.js 发布计划</a>与 <a href="https://vite.dev/releases">Vite 支持范围</a>选用 LTS 运行时和稳定构建工具。</li>
+<li><strong>按需求引入</strong>　首版先用 Gateway Redis 限流和数据库条件更新。仅在需要独立熔断规则时评估 Sentinel，只有压测显示重复竞争成本高才评估 Redisson。接入独立硬件再评估 MQTT。首版不部署 EMQX、Seata、Kafka、XXL-JOB、时序库或 Kubernetes。</li>
+</ol>
+</section><section id="c04"><h2><small>04</small>统一业务规则与状态机</h2><h3 id="c04-1">4.1 数据口径</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主键</td>
+<td>BIGINT 正整数，服务端生成；HTTP、MQ、WebSocket 一律传十进制字符串，避免前端精度丢失</td>
+</tr>
+<tr>
+<td>电量</td>
+<td>数据库、消息和接口均为整数 Wh，1 kWh = 1000 Wh；功率用 W。首版损耗系数为 1，救援车使用独立供电电池，不扣行驶能耗</td>
+</tr>
+<tr>
+<td>金额</td>
+<td>CNY 整数分，单价为分/kWh，使用长整型或 BigDecimal，最终按分 HALF_UP，禁止浮点金额</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>MySQL DATETIME(3) 存 UTC，接口 ISO 8601 UTC；页面按 Asia/Shanghai 显示。以服务端时间判定，恰好到期即失效</td>
+</tr>
+<tr>
+<td>坐标</td>
+<td>首发地图统一 GCJ-02；经度在前，纬度在后，保留 6 位小数。接入设备原始坐标需在边界转换并标记来源</td>
+</tr>
+<tr>
+<td>并发版本</td>
+<td>业务实体 version 单调递增。写请求使用来源状态和必要的版本条件，事件带所属聚合版本</td>
+</tr>
+<tr>
+<td>差异处理</td>
+<td>订单、收款、退款、资源释放与计量分别存状态，页面组合展示。金额与终值不可通过普通编辑修改</td>
+</tr>
+</tbody></table></div>
+<h3 id="c04-2">4.2 报价与结算</h3>
+<p>车主档案含可用容量 <code>capacityWh</code>，当次输入 <code>socPct</code> 为 0～100 的整数。首版可补上限 <code>floor(capacityWh × (100 − socPct) / 100)</code>。接口只接受 10000、20000、40000 Wh，超过上限拒绝并提示可选档位。车主电量仅用于演示估算，真实车辆应以设备授权计量为准。</p>
+<pre><code class="language-text">基础服务费      = 2000 分
+每千瓦时单价    = 150 分
+电费分(w)       = floor((w × 150 + 500) / 1000)
+预付分          = 2000 + 电费分(目标Wh)
+最终应收分      = 实际Wh为0时取0，否则为2000 + 电费分(实际Wh)
+应退分          = 成功预付分 − 最终应收分
+可分配Wh        = 剩余Wh − 安全保留Wh − 已预占Wh
+</code></pre>
+<p>费率和目标量在报价时快照，报价 120 秒内可生成一笔订单。创建后有 15 分钟支付期，报价到期不改变已建订单。默认费用在创建后不能重算。实际电量最多等于预占量。异常读数超限时冻结核验，不静默截断设备终值。全额使用时无需产生零元退款。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>案例</th>
+<th align="right">预付</th>
+<th align="right">实际交付</th>
+<th align="right">电费</th>
+<th align="right">实付</th>
+<th align="right">退回</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20 度提前结束</td>
+<td align="right">50.00</td>
+<td align="right">12.600 kWh</td>
+<td align="right">18.90</td>
+<td align="right">38.90</td>
+<td align="right">11.10</td>
+</tr>
+<tr>
+<td>20 度全部交付</td>
+<td align="right">50.00</td>
+<td align="right">20.000 kWh</td>
+<td align="right">30.00</td>
+<td align="right">50.00</td>
+<td align="right">0.00</td>
+</tr>
+<tr>
+<td>20 度无交付</td>
+<td align="right">50.00</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">50.00</td>
+</tr>
+<tr>
+<td>小数舍入边界</td>
+<td align="right">35.00</td>
+<td align="right">0.010 kWh</td>
+<td align="right">0.02</td>
+<td align="right">20.02</td>
+<td align="right">14.98</td>
+</tr>
+</tbody></table></div>
+<h3 id="c04-3">4.3 订单状态归交易服务</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>事件与前提</th>
+<th>下一状态</th>
+<th>同事务动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAIT_PAY</td>
+<td>同用户支付成功且未过期</td>
+<td>MATCHING</td>
+<td>写唯一支付流水，确定派单截止，发 OrderPaid</td>
+</tr>
+<tr>
+<td>WAIT_PAY</td>
+<td>到期或取消</td>
+<td>CANCELLED</td>
+<td>标记无需退款，移除车主车辆占用</td>
+</tr>
+<tr>
+<td>MATCHING</td>
+<td>有效尝试分配成功且未超期</td>
+<td>ASSIGNED</td>
+<td>存司机、服务商、救援车、预占 ID，发 AssignmentConfirmed</td>
+</tr>
+<tr>
+<td>ASSIGNED</td>
+<td>本单司机出发</td>
+<td>EN_ROUTE</td>
+<td>写出发时间</td>
+</tr>
+<tr>
+<td>EN_ROUTE</td>
+<td>位置新鲜且签到距离 ≤ 200 米</td>
+<td>ARRIVED</td>
+<td>生成车主可查看的短时确认码</td>
+</tr>
+<tr>
+<td>ARRIVED</td>
+<td>本单司机提交有效确认码</td>
+<td>STARTING</td>
+<td>消耗确认码，固化唯一 startId，发 ChargeAuthorized</td>
+</tr>
+<tr>
+<td>STARTING</td>
+<td>收到有效的开始事件</td>
+<td>CHARGING</td>
+<td>关联 sessionId</td>
+</tr>
+<tr>
+<td>CHARGING / PAUSED</td>
+<td>暂停 / 恢复事件</td>
+<td>PAUSED / CHARGING</td>
+<td>使用会话版本拒绝回退</td>
+</tr>
+<tr>
+<td>STARTING / CHARGING / PAUSED</td>
+<td>最终计量到达且绑定匹配</td>
+<td>SETTLING</td>
+<td>存终值和应收、创建必要退款</td>
+</tr>
+<tr>
+<td>MATCHING 至 ARRIVED</td>
+<td>允许取消，含超时和确认故障</td>
+<td>CANCELLING</td>
+<td>阻止新分配，发 OrderCancelled，创建全额退款</td>
+</tr>
+<tr>
+<td>CANCELLING</td>
+<td>应退已退且占用已清</td>
+<td>CANCELLED</td>
+<td>关闭，解除车主车辆占用</td>
+</tr>
+<tr>
+<td>SETTLING</td>
+<td>计费成功、应退已退且电量已结清</td>
+<td>COMPLETED</td>
+<td>记结清时间，解除车主车辆占用</td>
+</tr>
+<tr>
+<td>处理中状态</td>
+<td>事实冲突或终值不可信</td>
+<td>REVIEW</td>
+<td>保留原阶段、原因、事实和未完成动作，冻结冲突操作</td>
+</tr>
+<tr>
+<td>REVIEW</td>
+<td>运营核实权威事实</td>
+<td>原阶段或相应收尾状态</td>
+<td>审计通过后重放缺失动作，不直接写终态</td>
+</tr>
+</tbody></table></div>
+<p><strong>终态判定</strong>　取消到期和接单确认由 order 对同一行条件更新，只有一个转换能赢。用户取消命令若在接单后到达，按已接单取消政策处理；调度超时命令只能作用于 MATCHING。STARTING 与取消争用同一来源状态 ARRIVED，不能两边成功。充电结束事件可以先于开始事件到达，此时校验 startId、订单、车辆和预占绑定，直接结算。迟到的开始事件不得回退任何终态。</p>
+<h3 id="c04-4">4.4 资源、调度、计量分别演进</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>正常路径</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>司机及救援车</td>
+<td>OFFLINE → AVAILABLE → HELD → BUSY → AVAILABLE</td>
+<td>最后心跳过旧时返回 OFFLINE，故障返回 MAINTENANCE；失联不能释放进行中任务</td>
+</tr>
+<tr>
+<td>资源预占</td>
+<td>HELD → CONFIRMED → SETTLED</td>
+<td>未充电可 RELEASED，取消先到可直接写 RELEASED 占位；终态禁止复活</td>
+</tr>
+<tr>
+<td>调度任务</td>
+<td>WAITING → CLAIMING → ASSIGNED</td>
+<td>明确失败可回 WAITING，过期 EXPIRED，取消 CANCELLED；结果未知保留 CLAIMING 待核实</td>
+</tr>
+<tr>
+<td>计量会话</td>
+<td>RUNNING ↔ PAUSED → FINISHED</td>
+<td>RUNNING 可直接 FINISHED；异常转 REVIEW，保留最后可信读数</td>
+</tr>
+<tr>
+<td>支付与退款</td>
+<td>支付 PAID，退款 PENDING → SUCCEEDED</td>
+<td>失败时 RETRYABLE 或 REVIEW；原支付流水保留，净额由两类流水计算</td>
+</tr>
+</tbody></table></div>
+</section><section id="c05"><h2><small>05</small>调度、并发与资源管理</h2><h3 id="c05-1">5.1 候选筛选和时间预算</h3>
+<ol>
+<li>司机上线需通过审核，有效绑定同服务商的空闲车。服务站营业，救援点在站点服务半径内。绑定期间司机、救援车均只能出现一次。</li>
+<li>空闲每 15 秒、在途每 5 秒上报。携带登录绑定世代 <code>bindingVersion</code>、递增 seq、采集时间、经纬度。拒绝旧绑定、过时序号、未来超过 5 秒或采集已超过 60 秒的点。以有效采集时间判新鲜度，满 60 秒失效。</li>
+<li>Redis GEO 按救援点附近取车。过滤过期、站点关闭、越界、司机离线、被占用、设备故障、接口不匹配、电量不足。粗筛后按真实业务条件复核，邀请前和预占时再次检查。只记录拒绝码和必要指标。</li>
+<li>首版按直线距离升序、可分配电量降序、车辆 ID 升序保证结果稳定。每轮最多 5 人，仅本轮受邀且绑定未变的司机可接。优先未邀请的合格车，仍有名额可重新邀请，上一轮凭证作废。</li>
+<li>支付时记 <code>matchDeadline = paidAt + 90s</code>。相对支付时间 [0,30)、[30,60)、[60,90) 秒对应 3、5、10 km。消息迟到直接进入实际轮次，不延长截止。90 秒仍未分配时由 order 条件取消并全退。</li>
+<li>估算到达时间默认 <code>ceil(距离米 / 400) + 3</code> 分钟，标示“直线距离估算”，不参与计费。外部地图路线可用时显示路线预计值，断网回到估算。GPS 离线后提示最后更新时间，不继续移动图标。</li>
+</ol>
+<p><strong>实例</strong>　20 kWh 订单附近有 A、B、C 三辆车。A 距离 800 米，可用 15 kWh；B 距离 1.2 km，可用 30 kWh；C 距离 1.5 km，可用 80 kWh。A 记 ENERGY_LOW，B、C 都可收到邀请。邀请次序与最终获胜者分开记录，先成功取得任务的合格司机获单。</p>
+<h3 id="c05-2">5.2 抢单协调协议</h3>
+<pre><code class="language-text">司机                  dispatch                  fleet                 order
+ 接受邀请 ──────────&gt; 领取本轮任务
+                      创建 attemptId
+                      ├── 预占资源 ────────────&gt; 写 HELD 和流水
+                      ├── 申请确认分配 ──────────────────────────────&gt; 条件写 ASSIGNED
+                      └── 查确认结果 &lt;─────────────────────────────── 返回权威绑定
+                       收到分配事件 &lt;──────────────────────────────── 本地消息转发
+                                                确认 HELD &lt;────────── 同一分配事件
+</code></pre>
+<ol>
+<li>dispatch 校验登录司机、当前轮次、邀请有效期、订单号和绑定版本，使用 <code>WHERE state=&#39;WAITING&#39; AND round_no=? AND version=?</code> 领取任务，单事务记 CLAIMING 和唯一 attemptId。失去竞争返回最新归属或冲突。Redisson 不作为正确性前提。</li>
+<li>fleet 在一个事务内锁定该单资源控制行，再按司机、救援车、电量账户顺序校验。写活动占用和电量流水。资源 ID 使用 attemptId，重试查原结果。任何条件失败回滚整笔。司机、车、单均有活动唯一约束。</li>
+<li>order 用 attemptId 记录决议。锁订单后检查派单截止、当前状态、授权服务身份、不可变请求字段；同一事务写入绑定、状态日志、决议和发送记录。相同请求重试返回首次决议，不得创建第二个绑定。</li>
+<li>收到已确认结果，dispatch 把任务置 ASSIGNED，fleet 把 HELD 转 CONFIRMED。车主端以 order 为准。若确认事件未到，可按订单查询补齐。启动充电前必须核实该笔占用已确认。</li>
+<li>若确认请求超时，dispatch 保留处理中，先查 order 决议。明确拒绝可按 attemptId 释放；<strong>查询未找到不能证明请求失败</strong>。若决定放弃，调用 order 的 fence 接口，锁同一订单并写 REJECTED 决议。若已接受则返回 ACCEPTED，恢复原分配。迟到确认必须读取决议。只有拒绝已持久化才释放本次资源并允许新尝试。</li>
+<li>预占响应丢失也复用 attemptId，明确放弃时先 fence，再调用 fleet 按尝试释放。即使尚未预占也记录该 attemptId 的终态，阻止迟到预占。释放只作用于匹配的占用，不能误释放下一次尝试。</li>
+</ol>
+<h3 id="c05-3">5.3 取消、结清与乱序</h3>
+<ul>
+<li>用户取消及调度到期写入不可逆的订单取消事实。fleet 在同一事务锁订单资源控制行、设置 closed、释放本单当前占用并写出 ResourcesClosed。取消先到也需保存 closed 记录；晚到的预占或确认不得复活车辆。没有绑定也必须回复关闭结果。</li>
+<li>终值事件包含 orderId、startId、sessionId、attemptId、rescueVehicleId、actualWh。fleet 根据权威绑定核验，若本地仍为 HELD，应先查询 order 确认同一尝试，再一次性结清。不能因为确认事件迟到丢弃结算。</li>
+<li>结清时 <code>remainingWh -= actualWh</code>，<code>reservedWh -= targetWh</code>，释放司机和车辆占用，写唯一结清流水和 ResourcesClosed 事件。剩余量与冻结量分开变化，不能先扣全额再重复扣实际量。</li>
+<li>order 可先收到资源回执。先持久化事实，等待计量、退款等其余条件齐备后再进入终态。重复、乱序均重新评估终态条件。资源回复与订单绑定不一致时告警并核验。</li>
+<li>HELD 超过 60 秒触发核实，绝不因计时器直接释放。已在救援途中或充电中，车辆离线 60 秒提示，超过 180 秒建异常单；不自动派出第二辆车。</li>
+</ul>
+<h3 id="c05-4">5.4 资源 SQL 参考</h3>
+<pre><code class="language-sql">UPDATE t_vehicle_energy
+SET reserved_wh = reserved_wh + :targetWh, version = version + 1
+WHERE rescue_vehicle_id = :vehicleId
+  AND :targetWh &gt; 0
+  AND remaining_wh - safety_wh - reserved_wh &gt;= :targetWh;
+
+UPDATE t_vehicle_energy
+SET reserved_wh = reserved_wh - :targetWh,
+    remaining_wh = remaining_wh - :actualWh,
+    version = version + 1
+WHERE rescue_vehicle_id = :vehicleId
+  AND reserved_wh &gt;= :targetWh
+  AND :actualWh BETWEEN 0 AND :targetWh;
+</code></pre>
+<p>以上仅为事务内电量操作，不能单独调用。先校验预占记录状态和数量，条件更新影响行数必须为 1，否则整笔回滚并查询原因。服务商补能只允许车空闲且未占用时以正增量入账，禁止超过额定容量或覆盖历史电量。</p>
+</section><section id="c06"><h2><small>06</small>模拟充电与计费恢复</h2><h3 id="c06-1">6.1 现场确认与授权</h3>
+<p>司机到达必须校验本单归属与最新位置。车主端获取 6 位一次性码，5 分钟有效，仅车主可见。存带服务端密钥的校验值，不记明文；车主主动重新生成会使旧码失效。司机单笔连续错误 5 次冻结校验 5 分钟，管理员可查失败次数。启动授权写入前复核有效占用，交易服务基于当前状态原子消费验证码。</p>
+<p>每个订单只允许一个 startId 和一条会话。启动接口返回 202，页面在 STARTING 等待 ChargingStarted 或终值。授权事件迟到或会话创建后应答丢失时，按 startId 查询、重投。超过 60 秒无法确认则创建核验记录，不能在未知状态下退款并释放车辆。</p>
+<h3 id="c06-2">6.2 可恢复的模拟计量</h3>
+<p>固定使用 <code>min(车辆额定功率, 60000 W)</code>；启动授权包含功率与目标量快照。模拟计量按服务端时间推进，刷新频率和在线人数不能改变读数。注入 Clock 便于测试。</p>
+<pre><code class="language-text">累计运行毫秒 = 已封存运行毫秒 + 当前运行段毫秒
+当前运行段毫秒 = RUNNING 时 max(0, now − segmentStartedAt)，暂停时为 0
+累计交付Wh = min(targetWh, floor(powerW × 累计运行毫秒 / 3_600_000))
+目标运行毫秒 = ceil(targetWh × 3_600_000 / powerW)
+</code></pre>
+<ul>
+<li>累计时间先相加再取整，避免多次暂停损失电量。使用 64 位算术。60 kW 运行 756 秒交付 12600 Wh，20 kWh 在 1200 秒达标。</li>
+<li>RUNNING 持久化开始时间、目标结束时间和已封存毫秒。定时查询到期记录，读请求也可触发幂等收尾。模拟器约定服务停机期间时间继续推进，恢复时补算至目标上限；真实设备不能套用此假设。</li>
+<li>司机可暂停和恢复，车主或本单司机可结束。暂停锁行封存运行时长，恢复另开运行段，暂停超过 10 分钟按最后可信量自动结束。时间回拨或读数倒退先保留最后可信读数并报警。</li>
+<li>结束、达标和异常停机竞争同一会话行；获胜者冻结 finalWh、stopReason、endedAt 及终值事件。后续命令返回相同终值。自动达标按理论达标时刻封顶，即使扫描较迟也不延长计费时长。</li>
+<li>持久化开始、暂停、恢复、结束及每 30 秒检查点。前端每 3 秒收到一次进度即可，无需将每次推送写入数据库。未知终值转 REVIEW，保留现场凭据和占用，核实后以审计命令产生唯一终值。</li>
+</ul>
+<h3 id="c06-3">6.3 账单与退款</h3>
+<p>交易服务处理最终计量时锁订单、校验会话绑定和目标量，落费用明细，必要时创建一笔差额退款。模拟支付适配器支持成功、首次超时、重复回执与失败重试。对同一外部流水号先查后补，结果未知时禁止换号重复扣款或退款。支付成功、订单状态修改与事件写入共用本地事务。未支付过期由同一行的截止条件裁决。</p>
+<p>对账视图至少显示订单号、预付、应收、已退、待退、目标 Wh、实际 Wh、车辆扣减 Wh、冻结余额、资源回执和最后错误。金额不平优先查退款流水，电量不平优先查会话终值和预占流水；没有可信读数时严禁人工直接填满目标量。</p>
+</section><section id="c07"><h2><small>07</small>数据库与缓存设计</h2><h3 id="c07-1">7.1 建表约定</h3>
+<p>下表给出 V1 最小逻辑模型。表均使用 InnoDB、utf8mb4。默认有 id BIGINT 主键、created_at、updated_at；可变聚合带 version BIGINT。U 表示唯一索引，I 表示普通索引，括号中的列按书写顺序建立联合索引。关联 ID 同主键类型，枚举 VARCHAR(32)，金额和 Wh 为 BIGINT，功率及计数 INT，经纬度 DECIMAL(10,6)，业务键 VARCHAR(64)，payload 与快照 JSON。除未发生的时间、未产生的绑定及明确可选信息外字段非空。数据库约束与业务校验共同生效。</p>
+<p>交易流水、决议、计量终值不允许物理覆盖。修改业务事实采用冲正或新审计记录。关联快照按需要存，车辆、司机、价格等基础资料改变不得改写订单。跨库只存外部 ID，不建外键。启用严格模式，每库独立版本脚本并支持空库重建。</p>
+<h3 id="c07-2">7.2 用户库 flash_user</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>核心字段</th>
+<th>关键索引与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t_user</td>
+<td>display_name, phone_cipher, phone_index, password_hash, role, status, token_version</td>
+<td>U(phone_index)，手机号加密存储，索引用独立密钥生成</td>
+</tr>
+<tr>
+<td>t_owner_vehicle</td>
+<td>user_id, plate_cipher, plate_index, model, capacity_wh, connector, status</td>
+<td>U(user_id,plate_index)，I(user_id,status)</td>
+</tr>
+<tr>
+<td>t_address</td>
+<td>user_id, label, lng, lat, detail_cipher, status</td>
+<td>I(user_id,status)</td>
+</tr>
+<tr>
+<td>t_user_preference</td>
+<td>user_id, default_address_id, default_vehicle_id</td>
+<td>U(user_id)，锁定用户行校验资源归属后改引用</td>
+</tr>
+<tr>
+<td>t_refresh_session</td>
+<td>user_id, token_digest, expires_at, revoked_at, family_id</td>
+<td>U(token_digest)，I(user_id,expires_at)</td>
+</tr>
+</tbody></table></div>
+<h3 id="c07-3">7.3 运力库 flash_fleet</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>核心字段</th>
+<th>关键索引与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t_merchant / t_station</td>
+<td>前者 owner_user_id,name,status；后者 merchant_id,name,lng,lat,radius_m,status</td>
+<td>U(owner_user_id)，I(merchant_id,status)</td>
+</tr>
+<tr>
+<td>t_driver</td>
+<td>user_id, merchant_id, station_id, audit_status, duty_state</td>
+<td>U(user_id)，I(station_id,duty_state)</td>
+</tr>
+<tr>
+<td>t_rescue_vehicle</td>
+<td>merchant_id, station_id, asset_no, connector, power_w, device_state</td>
+<td>U(asset_no)，I(station_id,device_state)</td>
+</tr>
+<tr>
+<td>t_binding</td>
+<td>driver_id, rescue_vehicle_id, binding_version, bound_at</td>
+<td>U(driver_id)，U(rescue_vehicle_id)，只存当前绑定</td>
+</tr>
+<tr>
+<td>t_vehicle_energy</td>
+<td>rescue_vehicle_id, capacity_wh, remaining_wh, safety_wh, reserved_wh</td>
+<td>U(rescue_vehicle_id)，0 ≤ reserved_wh ≤ remaining_wh ≤ capacity_wh</td>
+</tr>
+<tr>
+<td>t_resource_guard</td>
+<td>order_id, closed, current_attempt_id, close_reason</td>
+<td>U(order_id)，终态标记不能回退</td>
+</tr>
+<tr>
+<td>t_active_assignment</td>
+<td>order_id, attempt_id, driver_id, rescue_vehicle_id</td>
+<td>四列各自唯一，仅存活动占用；结清或释放时删除</td>
+</tr>
+<tr>
+<td>t_reservation</td>
+<td>attempt_id, order_id, rescue_vehicle_id, driver_id, target_wh, actual_wh, state</td>
+<td>U(attempt_id)，I(order_id)，I(state,updated_at)，空释放允许资源字段为空</td>
+</tr>
+<tr>
+<td>t_energy_log</td>
+<td>operation_id, kind, rescue_vehicle_id, order_id, delta_wh, delta_reserved_wh, balance_wh</td>
+<td>U(operation_id,kind)，I(rescue_vehicle_id,created_at)</td>
+</tr>
+</tbody></table></div>
+<p>释放占位以 attemptId 和 orderId 定位。所有预占、释放、确认和结清走相同资源锁顺序。司机改绑必须空闲，更新绑定版本并清理旧在线记录。安全余量可高于当前剩余量，此时可售量显示为零，禁止接单。</p>
+<h3 id="c07-4">7.4 交易库 flash_order</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>核心字段</th>
+<th>关键索引与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t_tariff</td>
+<td>revision, base_fen, unit_fen_per_kwh, effective_at, enabled</td>
+<td>U(revision)，不可改历史价格</td>
+</tr>
+<tr>
+<td>t_quote</td>
+<td>user_id, owner_vehicle_id, target_wh, snapshot, prepay_fen, expires_at</td>
+<td>I(user_id,expires_at)，快照含位置、车辆、费率、需求</td>
+</tr>
+<tr>
+<td>t_order</td>
+<td>order_no, user_id, owner_vehicle_id, quote_id, request_id, state, snapshot, pay_deadline, match_deadline, driver_id, merchant_id, rescue_vehicle_id, attempt_id, start_id, session_id, resource_closed, cancel_reason</td>
+<td>U(order_no)，U(quote_id)，U(user_id,request_id)，I(state,pay_deadline)，I(state,match_deadline)，I(user_id,id)，I(driver_id,state)</td>
+</tr>
+<tr>
+<td>t_active_rescue</td>
+<td>owner_vehicle_id, order_id</td>
+<td>U(owner_vehicle_id)，U(order_id)，终态清理</td>
+</tr>
+<tr>
+<td>t_assignment_decision</td>
+<td>order_id, attempt_id, decision, request_hash, reason</td>
+<td>U(attempt_id)，I(order_id)，确认与拒绝互斥</td>
+</tr>
+<tr>
+<td>t_arrival_code</td>
+<td>order_id, verifier, expires_at, consumed_at, failures, locked_until</td>
+<td>U(order_id)，仅通过重发生成新明文</td>
+</tr>
+<tr>
+<td>t_order_log</td>
+<td>order_id, previous_state, next_state, actor_id, reason, order_version</td>
+<td>U(order_id,order_version)</td>
+</tr>
+<tr>
+<td>t_payment / t_refund</td>
+<td>order_id, trade_no, amount_fen, state, retry_at, receipt</td>
+<td>各表 U(order_id)，U(trade_no)，I(state,retry_at)，一单一笔支付、至多一笔退款</td>
+</tr>
+<tr>
+<td>t_bill</td>
+<td>order_id, session_id, actual_wh, base_fen, energy_fen, payable_fen, refund_fen, tariff_snapshot</td>
+<td>U(order_id)，U(session_id)，取消无会话可空</td>
+</tr>
+<tr>
+<td>t_case</td>
+<td>order_id, category, status, owner_id, evidence, action_log</td>
+<td>I(status,updated_at)，I(order_id,category)</td>
+</tr>
+</tbody></table></div>
+<h3 id="c07-5">7.5 调度库与充电库</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>库 / 表</th>
+<th>核心字段</th>
+<th>关键索引与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>dispatch / t_dispatch_task</td>
+<td>order_id, state, round_no, attempt_id, match_deadline, next_at, policy_revision</td>
+<td>U(order_id)，I(state,next_at)，取消先到可写终态</td>
+</tr>
+<tr>
+<td>dispatch / t_dispatch_round</td>
+<td>task_id, round_no, radius_m, starts_at, expires_at, rejected_counts</td>
+<td>U(task_id,round_no)</td>
+</tr>
+<tr>
+<td>dispatch / t_invitation</td>
+<td>task_id, round_no, driver_id, rescue_vehicle_id, binding_version, distance_m, rank_no, expires_at</td>
+<td>U(task_id,round_no,driver_id)，I(driver_id,expires_at)</td>
+</tr>
+<tr>
+<td>dispatch / t_claim_attempt</td>
+<td>attempt_id, task_id, invitation_id, driver_id, state, reason, next_check_at</td>
+<td>U(attempt_id)，I(state,next_check_at)</td>
+</tr>
+<tr>
+<td>charging / t_charge_session</td>
+<td>order_id, start_id, attempt_id, rescue_vehicle_id, driver_id, state, power_w, target_wh, elapsed_ms, segment_started_at, next_due_at, final_wh, ended_at, stop_reason</td>
+<td>U(order_id)，U(start_id)，I(state,next_due_at)</td>
+</tr>
+<tr>
+<td>charging / t_meter_record</td>
+<td>session_id, seq, measured_wh, measured_at, kind</td>
+<td>U(session_id,seq)，读数单调，final_wh 仅从锁定会话写入</td>
+</tr>
+<tr>
+<td>charging / t_charge_log</td>
+<td>session_id, actor_id, action, reason, session_version</td>
+<td>U(session_id,session_version)</td>
+</tr>
+</tbody></table></div>
+<h3 id="c07-6">7.6 通用可靠性表与 Redis</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>最小字段与索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t_outbox</td>
+<td>event_id 唯一，event_type, aggregate_id, aggregate_version, payload, status, next_retry_at, retry_count, lease_until；I(status,next_retry_at)</td>
+</tr>
+<tr>
+<td>t_inbox</td>
+<td>consumer_name, event_id, processed_at；U(consumer_name,event_id)，幂等记录和业务操作同事务</td>
+</tr>
+<tr>
+<td>t_request</td>
+<td>actor_id, operation, request_id, body_hash, result_ref, state, lease_until；U(actor_id,operation,request_id)</td>
+</tr>
+<tr>
+<td>t_audit</td>
+<td>actor_id, action, target_type, target_id, reason, trace_id, before_summary, after_summary；I(target_type,target_id,created_at)</td>
+</tr>
+</tbody></table></div>
+<p>每个服务按需建本地表。消息去重保留时间覆盖可重放窗口，首版至少 30 天。支付、退款、分配、计量另有长期业务唯一键。通用请求记录保留 24 小时，过期后仍由业务键防重。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>Redis Key，统一前缀 fc:{env}:</th>
+<th>结构与时效</th>
+<th>失效后处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>geo:vehicles:{city}</td>
+<td>GEO，按车 ID</td>
+<td>心跳重建，过期成员清理</td>
+</tr>
+<tr>
+<td>last:vehicles:{city}</td>
+<td>ZSet，score 为最新采集毫秒</td>
+<td>60 秒过期过滤，清理前核对旧时间</td>
+</tr>
+<tr>
+<td>pos:{vehicleId}</td>
+<td>Hash，经纬度、绑定版本、seq、采集时间，TTL 60 秒</td>
+<td>无位置拒绝新派单</td>
+</tr>
+<tr>
+<td>session:revoked:{jti}</td>
+<td>String，至令牌过期</td>
+<td>访问令牌短期有效，冻结使用账号版本再校验</td>
+</tr>
+<tr>
+<td>limit:{route}:{actorId}</td>
+<td>固定窗口计数，TTL 随窗口</td>
+<td>限流异常时登录及验证码接口保守拒绝</td>
+</tr>
+</tbody></table></div>
+<p>Redis 单机开发版里，位置写入与过期清理通过 Lua 比较绑定世代、序号与时间，避免清理删掉新点。Redis 不保存唯一账本。定位不可用时暂停新匹配并明确提示，已接单仍保留，按照时限恢复或走异常流程。</p>
+</section><section id="c08"><h2><small>08</small>接口契约与前端协作</h2><h3 id="c08-1">8.1 通用规范</h3>
+<p>外部统一前缀 <code>/api/v1</code>，内部为 <code>/internal/v1</code>，以下路径省略前缀。公开接口仅注册、登录、刷新。业务请求携带 Bearer 令牌，身份、角色和租户来自经校验的上下文。所有业务写命令携带 <code>Idempotency-Key</code>（8～64 位），位置心跳使用绑定世代和 seq。相同调用方、操作及键必须对应相同路径参数和规范化请求体，改变内容返回 409。先查已完成结果，再校验易变的报价、库存与资源。处理中返回 202 和查询入口。</p>
+<p>响应体统一 <code>code, message, data, traceId</code>。成功 code 为 OK，异步受理为 ACCEPTED。创建 201、查询 200、异步 202。列表使用 cursor 和 limit，默认 20，最大 100，返回 items、nextCursor。金额分、时间 UTC、能量 Wh，ID 传字符串。每次服务端变更返回资源 ID、state 和 version。正式实现后以仓库内 OpenAPI 快照做契约回归。</p>
+<h3 id="c08-2">8.2 外部 REST 清单</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>方法与路径</th>
+<th>调用者</th>
+<th>请求重点 → 响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST /auth/register、/auth/login</td>
+<td>匿名</td>
+<td>phone,password → 车主 ID 或 accessToken,refreshToken,expiresIn</td>
+</tr>
+<tr>
+<td>POST /auth/refresh、/auth/logout</td>
+<td>有效刷新凭据 / 本人</td>
+<td>refreshToken → 轮换令牌 / 撤销会话</td>
+</tr>
+<tr>
+<td>GET /me</td>
+<td>登录用户</td>
+<td>→ userId,role,displayName,permissions</td>
+</tr>
+<tr>
+<td>GET、POST /me/vehicles</td>
+<td>车主</td>
+<td>plate,model,capacityWh,connector → ownerVehicleId</td>
+</tr>
+<tr>
+<td>PATCH、DELETE /me/vehicles/{id}</td>
+<td>本人</td>
+<td>可改字段及 version → 更新或停用</td>
+</tr>
+<tr>
+<td>GET、POST /me/addresses；PATCH、DELETE /me/addresses/{id}</td>
+<td>本人</td>
+<td>label,lng,lat,detail → 地址档案</td>
+</tr>
+<tr>
+<td>PATCH /me/preferences</td>
+<td>本人</td>
+<td>defaultVehicleId,defaultAddressId → 默认引用</td>
+</tr>
+<tr>
+<td>GET、POST /merchant/stations；PATCH /merchant/stations/{id}</td>
+<td>服务商</td>
+<td>name,lng,lat,radiusM,status → 站点</td>
+</tr>
+<tr>
+<td>GET、POST /merchant/drivers；PATCH /merchant/drivers/{id}</td>
+<td>服务商</td>
+<td>邀请账号、stationId、审核状态 → driverId</td>
+</tr>
+<tr>
+<td>GET、POST /merchant/vehicles；PATCH /merchant/vehicles/{id}</td>
+<td>服务商</td>
+<td>assetNo,stationId,connector,powerW,capacityWh,safetyWh,deviceState → 车辆</td>
+</tr>
+<tr>
+<td>POST /merchant/vehicles/{id}/replenishments</td>
+<td>服务商</td>
+<td>deltaWh,reason → 剩余电量与流水</td>
+</tr>
+<tr>
+<td>PUT、DELETE /driver/binding</td>
+<td>司机</td>
+<td>rescueVehicleId → bindingVersion，解绑前必须下线</td>
+</tr>
+<tr>
+<td>POST /driver/duty</td>
+<td>司机</td>
+<td>online,bindingVersion → 上下线结果</td>
+</tr>
+<tr>
+<td>POST /driver/positions</td>
+<td>司机</td>
+<td>bindingVersion,seq,capturedAt,lng,lat → 是否接受与过期时间</td>
+</tr>
+<tr>
+<td>POST /quotes</td>
+<td>车主</td>
+<td>ownerVehicleId,socPct,targetWh,location,safeParking → 报价、可用数量、预计到达</td>
+</tr>
+<tr>
+<td>POST /orders</td>
+<td>车主</td>
+<td>quoteId → orderId,payDeadline,prepayFen</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/payments</td>
+<td>本单车主</td>
+<td>渠道固定 SIMULATED，服务端取金额 → tradeNo,matchDeadline</td>
+</tr>
+<tr>
+<td>GET /orders、/orders/{id}、/orders/{id}/timeline、/orders/{id}/bill</td>
+<td>按归属</td>
+<td>列表、详情、状态日志、账单；司机不能查看收退款明细</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/cancel</td>
+<td>本单车主</td>
+<td>reason → 取消或退款进度</td>
+</tr>
+<tr>
+<td>GET /driver/invitations</td>
+<td>上线司机</td>
+<td>→ invitationId,roundNo,distanceM,targetWh,expiresAt，不返回精确住址</td>
+</tr>
+<tr>
+<td>POST /invitations/{id}/claims</td>
+<td>受邀司机</td>
+<td>→ attemptId,orderId,state；202 时查 GET /claims/{attemptId}</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/depart、/arrive、/fault</td>
+<td>本单司机</td>
+<td>服务端验证位置，故障需 reason → 新状态</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/arrival-code</td>
+<td>本单车主</td>
+<td>→ 一次性确认码、有效期，重新申请使原码失效</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/start</td>
+<td>本单司机</td>
+<td>arrivalCode → startId,STARTING</td>
+</tr>
+<tr>
+<td>GET /orders/{id}/tracking</td>
+<td>车主、本单司机</td>
+<td>→ 位置、更新时间、ETA、sessionId、读数及版本</td>
+</tr>
+<tr>
+<td>POST /sessions/{id}/pause、/resume、/stop</td>
+<td>司机；车主仅 stop</td>
+<td>reason → 会话状态及累计读数</td>
+</tr>
+<tr>
+<td>GET /sessions/{id}</td>
+<td>本单参与人</td>
+<td>→ state,powerW,deliveredWh,measuredAt,version</td>
+</tr>
+<tr>
+<td>GET /ops/orders/{id}/dispatch、/reconciliation</td>
+<td>平台</td>
+<td>→ 调度记录 / 三项对账差异</td>
+</tr>
+<tr>
+<td>GET /ops/cases；POST /ops/cases/{id}/actions</td>
+<td>平台</td>
+<td>action,reason,evidence,version → 审计 ID 和核验结果</td>
+</tr>
+</tbody></table></div>
+<p>故障发生在充电开始前时按取消政策处理；已产生计量则请求停止并按可信量结算。列表和单资源接口都要校验归属。GET 路径中的 {id} 由前端替换，组合路径里的动作沿用该行完整资源前缀。</p>
+<h3 id="c08-3">8.3 一笔可以手算的请求</h3>
+<pre><code class="language-http">POST /api/v1/quotes
+Content-Type: application/json
+Authorization: Bearer &lt;access-token&gt;
+Idempotency-Key: quote-demo-001
+
+{
+  &quot;ownerVehicleId&quot;: &quot;101&quot;,
+  &quot;socPct&quot;: 20,
+  &quot;targetWh&quot;: 20000,
+  &quot;location&quot;: {&quot;lng&quot;: 113.931000, &quot;lat&quot;: 22.534000, &quot;detail&quot;: &quot;P2区 B12&quot;},
+  &quot;safeParking&quot;: true
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;code&quot;: &quot;OK&quot;, &quot;message&quot;: &quot;报价有效&quot;, &quot;traceId&quot;: &quot;demo-01&quot;,
+  &quot;data&quot;: {
+    &quot;quoteId&quot;: &quot;201&quot;, &quot;targetWh&quot;: 20000, &quot;baseFen&quot;: 2000,
+    &quot;unitFenPerKwh&quot;: 150, &quot;prepayFen&quot;: 5000, &quot;eligibleCount&quot;: 2,
+    &quot;etaMinutes&quot;: 6, &quot;etaSource&quot;: &quot;DISTANCE_ESTIMATE&quot;,
+    &quot;expiresAt&quot;: &quot;2026-12-01T02:02:00Z&quot;
+  }
+}
+</code></pre>
+<p>示例时钟为 02:00:00Z。随后提交 <code>{&quot;quoteId&quot;:&quot;201&quot;}</code>，收到订单 301。用新的支付键调 <code>POST /orders/301/payments</code>，请求体为空对象。任一请求超时均使用对应原键重试。示例位置只用于演示，不关联实际人员。</p>
+<h3 id="c08-4">8.4 内部调用</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>服务 / 路径</th>
+<th>调用方</th>
+<th>关键约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>user GET /owners/{userId}/vehicles/{id}</td>
+<td>order</td>
+<td>校验归属、可用容量、接口、脱敏车型</td>
+</tr>
+<tr>
+<td>fleet POST /candidates/search</td>
+<td>order、dispatch</td>
+<td>经纬度、半径、接口、目标 Wh → 可用车与过滤摘要，车主仅得聚合结果</td>
+</tr>
+<tr>
+<td>fleet POST /reservations</td>
+<td>dispatch</td>
+<td>attemptId,orderId,driverId,rescueVehicleId,bindingVersion,targetWh,deadline,connector,location → HELD 或明确拒绝</td>
+</tr>
+<tr>
+<td>fleet GET /reservations/{attemptId}</td>
+<td>dispatch、order</td>
+<td>核验实际预占、车辆及绑定状态</td>
+</tr>
+<tr>
+<td>fleet POST /reservations/{attemptId}/release</td>
+<td>dispatch</td>
+<td>orderId,decisionId → 核验拒绝决议后按次释放或空释放</td>
+</tr>
+<tr>
+<td>order POST /orders/{id}/assignment、/assignment-fence</td>
+<td>dispatch</td>
+<td>attemptId 和资源快照或拒绝原因 → decisionId,ACCEPTED / REJECTED</td>
+</tr>
+<tr>
+<td>order GET /orders/{id}/decision?attemptId=…</td>
+<td>dispatch、fleet</td>
+<td>订单状态、绑定和尝试决议，UNKNOWN 不等于拒绝</td>
+</tr>
+<tr>
+<td>order POST /orders/{id}/match-timeout</td>
+<td>dispatch</td>
+<td>deadline → 仅过期 MATCHING 可取消</td>
+</tr>
+<tr>
+<td>charging GET /sessions/by-start/{startId}</td>
+<td>order</td>
+<td>核验启动及终值，查不到时不得视为未开始</td>
+</tr>
+<tr>
+<td>fleet GET /drivers/{id}/position</td>
+<td>order</td>
+<td>当前车、绑定、坐标和采集时间，供签到与在途展示</td>
+</tr>
+</tbody></table></div>
+<p>读超时建议 1 秒，写超时 2 秒，连接 500 毫秒作为联调起点。读请求在总预算内最多重试一次。写请求禁止客户端盲重试，使用业务键、结果查询与补偿。内部接口仅私网服务凭据可用，不暴露到网关。</p>
+<h3 id="c08-5">8.5 统一错误语义</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>code</th>
+<th>前端动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>400 / 422</td>
+<td>INVALID_ARGUMENT、TARGET_TOO_HIGH、UNSAFE_LOCATION</td>
+<td>显示字段错误或救助提示</td>
+</tr>
+<tr>
+<td>401 / 403</td>
+<td>LOGIN_REQUIRED、FORBIDDEN</td>
+<td>刷新一次或拒绝；他人私有订单可统一返回 404</td>
+</tr>
+<tr>
+<td>409</td>
+<td>IDEMPOTENCY_CONFLICT、STATE_CHANGED、ACTIVE_ORDER</td>
+<td>重新获取权威状态，避免重复创建</td>
+</tr>
+<tr>
+<td>409</td>
+<td>INVITE_EXPIRED、ALREADY_CLAIMED、ENERGY_LOW、VEHICLE_BUSY</td>
+<td>移除失效邀请并提示原因</td>
+</tr>
+<tr>
+<td>409 / 410</td>
+<td>NO_CAPACITY、QUOTE_EXPIRED、PAY_EXPIRED</td>
+<td>刷新运力或重新报价</td>
+</tr>
+<tr>
+<td>422 / 429</td>
+<td>ARRIVAL_TOO_FAR、CODE_INVALID、TOO_FREQUENT</td>
+<td>提示重新定位或等待 Retry-After</td>
+</tr>
+<tr>
+<td>503</td>
+<td>POSITION_UNAVAILABLE、UPSTREAM_UNAVAILABLE</td>
+<td>提示暂不可用，已发写请求先查结果</td>
+</tr>
+</tbody></table></div>
+</section><section id="c09"><h2><small>09</small>事件、推送与可靠性</h2><h3 id="c09-1">9.1 RabbitMQ 契约</h3>
+<p>交换机 <code>fc.events.v1</code>，类型 topic、持久化。不同业务消费者使用不同持久队列 <code>fc.{service}.{event}.v1</code>，同服务多实例竞争消费。路由键固定，业务消息持久化。每个队列有独立错误队列；延迟唤醒使用固定 TTL 队列加死信路由，按 30 秒、15 分钟等时长分队列。事件内的绝对截止时间才是判断依据。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>路由键 / 生产者</th>
+<th>消费者</th>
+<th>data 最少字段及执行动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>order.paid / order</td>
+<td>dispatch</td>
+<td>orderId,location,connector,targetWh,paidAt,matchDeadline → 建唯一任务</td>
+</tr>
+<tr>
+<td>order.assigned / order</td>
+<td>fleet、dispatch</td>
+<td>orderId,attemptId,driverId,rescueVehicleId → 确认占用与任务</td>
+</tr>
+<tr>
+<td>order.cancelled / order</td>
+<td>fleet、dispatch</td>
+<td>orderId,reason,attemptId 可空 → 封闭资源及任务，表示取消决定已生效</td>
+</tr>
+<tr>
+<td>charge.authorized / order</td>
+<td>charging</td>
+<td>orderId,startId,attemptId,driverId,rescueVehicleId,targetWh,powerW → 唯一会话</td>
+</tr>
+<tr>
+<td>charge.started、charge.paused、charge.resumed / charging</td>
+<td>order</td>
+<td>orderId,startId,sessionId,sessionVersion,deliveredWh → 更新充电阶段</td>
+</tr>
+<tr>
+<td>charge.finished / charging</td>
+<td>order、fleet</td>
+<td>绑定字段、actualWh、endedAt、stopReason → 结算和资源扣减</td>
+</tr>
+<tr>
+<td>fleet.closed / fleet</td>
+<td>order</td>
+<td>orderId,attemptId 可空,closeKind,debitedWh,reservedAfterWh → 核对资源回执</td>
+</tr>
+<tr>
+<td>order.pay-due / order</td>
+<td>order</td>
+<td>orderId,payDeadline → 检查未付过期</td>
+</tr>
+<tr>
+<td>dispatch.round-due / dispatch</td>
+<td>dispatch</td>
+<td>taskId,roundNo,expiresAt → 校验轮次、扩大范围或通知到期</td>
+</tr>
+<tr>
+<td>ops.review-required / 业务服务</td>
+<td>order</td>
+<td>orderId,category,sourceRef,reason → 幂等生成运营异常单</td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-json">{
+  &quot;eventId&quot;: &quot;evt-demo-508&quot;,
+  &quot;type&quot;: &quot;charge.finished&quot;,
+  &quot;schemaVersion&quot;: 1,
+  &quot;aggregateId&quot;: &quot;501&quot;,
+  &quot;aggregateVersion&quot;: 3,
+  &quot;occurredAt&quot;: &quot;2026-12-01T02:22:36Z&quot;,
+  &quot;traceId&quot;: &quot;demo-01&quot;,
+  &quot;data&quot;: {
+    &quot;orderId&quot;: &quot;301&quot;, &quot;attemptId&quot;: &quot;401&quot;, &quot;startId&quot;: &quot;451&quot;,
+    &quot;sessionId&quot;: &quot;501&quot;, &quot;rescueVehicleId&quot;: &quot;602&quot;,
+    &quot;actualWh&quot;: 12600, &quot;stopReason&quot;: &quot;CUSTOMER_STOP&quot;,
+    &quot;endedAt&quot;: &quot;2026-12-01T02:22:36Z&quot;
+  }
+}
+</code></pre>
+<h3 id="c09-2">9.2 投递、重试和人工恢复</h3>
+<ol>
+<li>业务写入与 outbox 同事务。提交后立即尝试发送，扫描器每 5 秒按租约领取未发送记录。发送开启 mandatory、Publisher Confirm 与 Return 检查。只有确认成功且没有退回才标记已发送。启动时逐个检查必要队列及绑定，不能把单个路由成功等同于所有订阅均已配置。</li>
+<li>消费端先校验 schema，再按消费者和 eventId 去重，业务变更与 inbox 同事务。提交成功才 ACK。相同事件重新投递无副作用。不同 eventId 的相同终值还必须被业务键拦截，值不同转核验。</li>
+<li>临时故障退避 5、15、30、60、300 秒。消息重试使用持久重试队列或本地待处理表，确保新副本可恢复后才确认原消息。格式错误直接进错误队列。超过预算保留失败原因、原事件 ID 和告警，禁止无限立即重入。</li>
+<li>乱序消息按订单终态、资源关闭标记和聚合版本判定。尚缺前置数据的事件放入可重试待处理记录，不将“未处理”永久标为成功。不同聚合的 version 不比较大小。</li>
+<li>人工重放先查权威数据、已成功消费记录与唯一业务流水。核准后保留原 eventId 和内容，记录操作人、工单与重放原因。已成功消费但业务事实有误时执行受审计的修正命令，不删去重记录。</li>
+</ol>
+<h3 id="c09-3">9.3 WebSocket 与断线恢复</h3>
+<p>网关提供 <code>/ws/v1/{fleet|dispatch|charging}</code> 路由。客户端按页面建立所需连接。登录后通过 <code>POST /api/v1/ws-tickets</code> 申请一次性票据，绑定目标服务、角色和资源范围，30 秒有效。握手后首帧认证，5 秒未认证断开。不得把长期令牌放入 URL。司机只能订阅自己，订单订阅按归属和服务阶段授权，订单终态撤销位置订阅。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>消息</th>
+<th>来源</th>
+<th>包含信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>INVITATION</td>
+<td>dispatch</td>
+<td>invitationId、粗略位置、目标量、剩余时间</td>
+</tr>
+<tr>
+<td>LOCATION</td>
+<td>fleet</td>
+<td>orderId、车辆位置、采集时间、bindingVersion、seq</td>
+</tr>
+<tr>
+<td>PROGRESS</td>
+<td>charging</td>
+<td>sessionId、elapsedMs、deliveredWh、powerW、seq、state</td>
+</tr>
+</tbody></table></div>
+<p>推送是提示，不能据此触发结算。进度 seq 使用会话内单调读数序号或快照时间，不能仅用不变化的状态版本。客户端按流去重，断开后 1、2、4、8 秒退避，先订阅并缓冲新消息、再取 HTTP 快照、合并较新消息。连续失败切到 5 秒轮询。单实例本地发送，多实例可用 Redis Pub/Sub 向连接所在节点转发；丢失时由快照恢复。</p>
+</section><section id="c10"><h2><small>10</small>工程结构、环境与上线准备</h2><h3 id="c10-1">10.1 目标工程布局</h3>
+<p>以下为规划布局，目录在对应里程碑建立。独立 Maven 聚合工程，groupId 为 <code>com.flashcharge</code>。所有路径相对项目根目录。</p>
+<pre><code class="language-text">flashcharge/
+  README.md                 开发规范源
+  开发手册.html              离线阅读版
+  docs/                     生成工具、决策与测试记录
+  pom.xml
+  flash-common/             core、web、cloud、mq、redis、mybatis
+  flash-api/                每个服务的外部 DTO、事件和 HTTP Service 契约
+  gateway-service/
+  user-service/
+  fleet-service/
+  order-service/
+  dispatch-service/
+  charging-service/
+  flash-web/                一个前端，按角色与业务功能分区
+  deploy/                   compose、配置样例、环境变量模板
+  sql/                      五库迁移、演示种子、只读核验 SQL
+  tests/                    联调、并发、故障演练
+</code></pre>
+<p>业务服务按功能分包，例如 <code>fleet.energy</code> 下设 controller、application、domain、infrastructure。Controller 只处理身份、参数和 DTO；应用层编排本地事务；领域层处理计量、状态及价格；基础设施实现 Mapper 与适配器。简单查询可直接分层。common 禁止引入领域实体或具体服务依赖。API 模块不传数据库实体。服务间只能依赖契约包。</p>
+<h3 id="c10-2">10.2 环境计划</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>首版选择</th>
+<th>本地约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JDK / Maven</td>
+<td>Java 21 LTS / 3.9.x</td>
+<td>UTF-8、release 21，提交 Maven Wrapper</td>
+</tr>
+<tr>
+<td>Spring</td>
+<td>Boot 4.0.11、Cloud 2025.1.6、Alibaba 2025.1.0.0</td>
+<td>业务进程用 spring-boot-starter-webmvc，网关用 spring-cloud-starter-gateway-server-webflux</td>
+</tr>
+<tr>
+<td>安全与接口</td>
+<td>Spring Security 7.0.10（BOM）、springdoc 3.0.3</td>
+<td>采用 spring-boot-starter-security-oauth2-resource-server，MVC 服务发布 OpenAPI</td>
+</tr>
+<tr>
+<td>数据访问</td>
+<td>MyBatis-Plus 3.5.19、Flyway 11.14.1（BOM）</td>
+<td>mybatis-plus-spring-boot4-starter、spring-boot-starter-flyway、flyway-mysql。分页插件按需添加同版 JSQLParser 模块</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>8.4 LTS</td>
+<td>3306，按库区分运行和迁移权限，开发与测试库分开</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>Redis Open Source 8.x</td>
+<td>6379，使用已维护的稳定修复版本，按环境隔离</td>
+</tr>
+<tr>
+<td>RabbitMQ</td>
+<td>4.4.x 管理版</td>
+<td>5672，管理端 15672 仅本地；独立 vhost 和低权限账号，参见<a href="https://www.rabbitmq.com/release-information">发行维护表</a></td>
+</tr>
+<tr>
+<td>注册与配置</td>
+<td>Nacos Server / Client 3.1.1、Spring Cloud LoadBalancer</td>
+<td>内网主端口 8848，客户端 gRPC 9848；隔离测试改用 18848 和 19848。Nacos 控制台另映射到 18080，避免与网关冲突</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>Node 24 LTS、Vue 3.5、TypeScript、Vite 8.4</td>
+<td>Vue Router 5、Pinia 4、Element Plus 2；5173 本地代理，提交 package-lock.json</td>
+</tr>
+<tr>
+<td>地图</td>
+<td>高德适配器与固定坐标适配器</td>
+<td>默认无外部依赖，浏览器密钥按域名限制，服务密钥仅后端使用</td>
+</tr>
+</tbody></table></div>
+<p>上表明确 Java 主线版本及其他组件的选型范围。POM 和 Compose 提交时使用明确的正式版本，禁止写 x、latest、SNAPSHOT 或浮动版本区间。Spring Security、Jackson、Lettuce、Spring AMQP、JUnit 和 Testcontainers 优先跟随 Boot BOM。Spring Cloud 模块由 spring-cloud-dependencies 管理，Nacos Discovery 和 Config 两个 starter 由 spring-cloud-alibaba-dependencies 管理。M0 在 <code>docs/versions.md</code> 记录精确版本、镜像摘要、兼容性结果及核对日期。</p>
+<p>配置按 local、test、demo 隔离。<code>.env.example</code> 仅列变量及说明，真实值由环境提供。至少包含 DB_HOST、各库账号、REDIS_URL、MQ_URL、NACOS_ADDR、NACOS_NAMESPACE、JWT_KEYS、INTERNAL_CREDENTIALS、MAP_MODE、PAYMENT_MODE、CHARGING_MODE。启动时校验运行模式，演示支付、测试时钟、故障注入仅 local/test/demo 开放，禁止暴露公网。费率、派单策略使用修订号并在业务创建时存快照。</p>
+<p><strong>已验证的最小组合</strong>　2026-12-19 使用本机 JDK 21.0.10、Maven 3.9.4，分别启动隔离的 WebFlux 网关和 MVC 测试进程。两个 profile 各跑离线与 Nacos 两个模式，共 4 项检查通过。Cloud 兼容性检查保持开启。工程构建时以当前受支持的 JDK 21 安全补丁复跑。可在项目根目录执行以下命令，两个 profile 分开运行。</p>
+<pre><code class="language-powershell">mvn -B -f tests/compatibility/pom.xml -Pgateway test
+mvn -B -f tests/compatibility/pom.xml -Pmvc test
+</code></pre>
+<p><strong>真实 Nacos 联调</strong>　在隔离的本机开发环境启动独立的 <a href="https://github.com/alibaba/nacos/releases/tag/3.1.1">Nacos 3.1.1</a> 单机测试实例，主端口 18848，客户端 gRPC 端口 19848，控制台端口 18080。只允许本机访问。当前测试使用无业务凭据的本地 SDK 测试环境，不得指向共享或生产实例。以下命令仅启动测试客户端，实例需要单独启动和停止。</p>
+<pre><code class="language-powershell">mvn -B -f tests/compatibility/pom.xml -Pgateway &quot;-Dflashcharge.nacos=true&quot; test
+mvn -B -f tests/compatibility/pom.xml -Pmvc &quot;-Dflashcharge.nacos=true&quot; test
+</code></pre>
+<p>开启该开关后，测试为本次运行生成独立的随机 group，发布带随机标记的配置并注册模拟 fleet 实例。应用从 Nacos 读取配置并注册自身。测试校验标记、健康实例端口与下游响应后删除配置，关闭临时客户端。离线模式显式禁用两个 Nacos starter 的连接行为，不要求注册中心在线。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>已覆盖</th>
+<th>后续验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>gateway</td>
+<td>Netty 启动、静态及 Nacos 发现、lb://fleet 路由和真实回环 HTTP 请求</td>
+<td>认证、限流、WSS、多个实例变更</td>
+</tr>
+<tr>
+<td>mvc</td>
+<td>Tomcat、静态及 Nacos 发现、HTTP Service Clients 按名称调用、OpenAPI 文档、MyBatis-Plus 会话工厂和 H2 基本查询</td>
+<td>MySQL 条件更新、Flyway 迁移、真实账号权限和锁等待</td>
+</tr>
+</tbody></table></div>
+<p>本次使用独立的本机 Nacos Server 3.1.1，测试结束已停止。服务实例和模拟下游使用临时端口。Nacos 用例验证了随机配置值、被测服务注册的实际端口、发现的下游地址及 HTTP 响应。未验证集群切换、动态刷新或鉴权。H2 只在这项启动检查中使用。Redis、RabbitMQ 和五库集成仍须另行验证。FC-001 已将兼容性检查接入正式父 POM，前端构建与本地链路结果见 docs/versions.md。</p>
+<h3 id="c10-3">10.3 M0 应实现的启动契约</h3>
+<p><strong>FC-001 本地启动</strong>　在本目录使用 JDK 21 和 Node 24。首次构建需要联网下载依赖。Windows PowerShell 执行以下命令，macOS 或 Linux 首次运行需安装 unzip 及 sha256sum 或 shasum，并将 <code>.\mvnw.cmd</code> 换为 <code>sh ./mvnw</code>。</p>
+<pre><code class="language-powershell">.\mvnw.cmd -B clean verify
+node deploy/local.mjs --all --check
+node deploy/local.mjs
+</code></pre>
+<p>第二条命令启动全部六个进程，逐个检查 readiness，再通过网关访问用户服务，完成后自动停止。最后一条命令只保留网关和用户服务在前台运行，加 <code>--all</code> 可启动全部服务。按 Ctrl+C 停止。端口被占用时脚本会退出，请检查第 3.1 节的端口和已有进程。</p>
+<p>另开终端，在本目录启动前端。</p>
+<pre><code class="language-powershell">npm --prefix flash-web ci
+npm --prefix flash-web run build
+npm --prefix flash-web run dev
+</code></pre>
+<p>打开 <a href="http://127.0.0.1:5173/">http://127.0.0.1:5173/</a> ，页面通过 Vite 代理请求 <code>GET /api/v1/health/user</code>。网关经本地静态服务发现转发至用户服务，预期 HTTP 200 且 JSON 的 <code>status</code> 为 <code>UP</code>，响应可包含探针分组信息。停止后端后可在页面重试，确认显示失败。当前检查只覆盖进程和路由，未接入持久化、消息、登录或真实注册中心。构建信息见 <code>docs/versions.md</code>。</p>
+<p><strong>后续 M0 完整环境</strong>　以下命令待 FC-002 等任务落实依赖编排和配置后执行。</p>
+<pre><code class="language-powershell">Set-Location -LiteralPath &#39;D:\code\alibaba\flashcharge&#39;
+docker compose --env-file deploy/.env -f deploy/compose.yaml up -d
+.\mvnw.cmd -B clean verify
+.\mvnw.cmd -pl user-service -am package
+</code></pre>
+<p>先启动依赖并等待健康，再按库执行 Flyway 迁移、导入隔离演示数据，启动 user、fleet、order、dispatch、charging 和 gateway。前端用 <code>npm ci</code>、<code>npm run dev</code>。检查每个服务的内部 readiness、实例解析、消息绑定和网关登录。依赖未就绪时不得假报可写，存活检查不应因下游短暂失败触发全体重启。M0 补充完整启动脚本、停止命令、资源占用及种子说明。</p>
+<h3 id="c10-4">10.4 安全、日志与可观测性</h3>
+<ul>
+<li>所有外部入口走网关。网关清除外来身份头，服务端验证签名、签发方、受众和过期时间。内部路由需独立服务身份与调用权限。禁止把角色或 merchantId 请求参数当作授权凭据。</li>
+<li>密码使用成熟密码编码器，刷新令牌轮换且服务端只存摘要。每次请求结束清理线程上下文。用户注销、冻结后撤销会话。精确坐标、手机号、确认码和完整令牌不写日志或通用事件。</li>
+<li>司机邀请前只展示范围与距离；精确救援点只对有必要的调度计算和本单已接单司机开放。调度消息限制队列访问并避免重复携带地址文字。司机位置只在履约期间供该车主查看。演示无历史轨迹长期存储。</li>
+<li>创建报价时仅从 user 读取与登录人匹配的车辆。下单后保留快照，不暴露车主联系方式。所有单据的司机、车主与服务商权限均以持久化归属核验；尚未接单的司机只能读取自己的邀请。</li>
+<li>结构化日志包含 traceId、orderId、attemptId、sessionId、eventId、状态变化和耗时。监测待发消息最老年龄、错误队列深度、超期 HELD、退款等待、位置过期率、结算差额及匹配耗时。指标标签不放订单 ID。</li>
+<li>首版告警建议为错误队列有消息、待发超过 60 秒、退款等待超过 5 分钟、终态账不平。业务异常记录和告警独立于日志保留。管理员操作必须有原因和审计记录。</li>
+</ul>
+<h3 id="c10-5">10.5 补偿作业与故障处置</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>作业 / 初始间隔</th>
+<th>数据源</th>
+<th>处理边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>待发重试 / 5 秒</td>
+<td>各库 outbox</td>
+<td>租约过期重新领取，消息 ID 不变</td>
+</tr>
+<tr>
+<td>到期扫描 / 5 秒</td>
+<td>order、dispatch 截止时间索引</td>
+<td>遗漏延迟消息时补检查，终态跳过</td>
+</tr>
+<tr>
+<td>位置清理 / 15 秒</td>
+<td>Redis ZSet</td>
+<td>二次比较采集时间，禁止按旧快照删新位置</td>
+</tr>
+<tr>
+<td>分配恢复 / 15 秒</td>
+<td>CLAIMING、超期 HELD</td>
+<td>查决议，先确认或封闭再释放</td>
+</tr>
+<tr>
+<td>计量到期 / 2 秒</td>
+<td>charging.next_due_at</td>
+<td>仅补算活跃会话，按实际到期时间封顶</td>
+</tr>
+<tr>
+<td>订单核对 / 30 秒</td>
+<td>未结算、未退款、资源未闭合</td>
+<td>查最终事实并补发缺失步骤，无法确认则建工单</td>
+</tr>
+<tr>
+<td>全量账本核验 / 每日</td>
+<td>按日期分批读取各服务汇总</td>
+<td>对比订单、交易、计量与电量，输出差异清单</td>
+</tr>
+</tbody></table></div>
+<p>扫描按索引分页，默认每批 100 条，使用租约和 version 抢占，多实例不得同时覆盖结果。发布采用向后兼容增量脚本，先加字段和消费者、再升级生产者。回退前暂停新写入，保留未消费消息、流水与快照，切回兼容版本，再重放并核对。禁止通过清库、删除队列或改终态“恢复”。</p>
+</section><section id="c11"><h2><small>11</small>测试数据与验收设计</h2><h3 id="c11-1">11.1 可重放样本</h3>
+<p>固定测试钟 <code>2026-12-01T02:00:00Z</code>，按用例独立重建测试数据。车主车辆 101，容量 60000 Wh，当前 20%，目标 20000 Wh。站点营业，服务半径 15 km，同一兼容接口，所有车辆额定输出 60000 W，安全余量 20000 Wh。下表坐标为测试夹具，距离用注入的固定值单测，GEO 集成测试按真实计算容差比对。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>车</th>
+<th>坐标（经度，纬度）</th>
+<th align="right">剩余 / 可用 Wh</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 601</td>
+<td>113.931000，22.541200</td>
+<td align="right">35000 / 15000</td>
+<td>最近，电量不足</td>
+</tr>
+<tr>
+<td>B 602</td>
+<td>113.931000，22.544800</td>
+<td align="right">50000 / 30000</td>
+<td>邀请第一，演示获胜</td>
+</tr>
+<tr>
+<td>C 603</td>
+<td>113.931000，22.547500</td>
+<td align="right">100000 / 80000</td>
+<td>邀请第二，参与并发</td>
+</tr>
+<tr>
+<td>D 604</td>
+<td>113.931000，22.570000</td>
+<td align="right">90000 / 70000</td>
+<td>距离约 4 km，第二轮出现</td>
+</tr>
+<tr>
+<td>E 605</td>
+<td>113.931000，22.538500</td>
+<td align="right">80000 / 60000</td>
+<td>超过 60 秒无心跳，过滤</td>
+</tr>
+</tbody></table></div>
+<p><strong>标准演示</strong>　报价后 10 秒下单、20 秒支付，B 和 C 同时接受邀请，通过测试屏障让 B 先获得任务。模拟移动到救援点，司机签到、车主取码，02:10:00Z 开始。02:22:36Z 车主主动结束。期望订单 COMPLETED，B 车从 50000 Wh 变成 37400 Wh，冻结 0、可用 17400 Wh。C 无占用。车主预付 5000 分，应收 3890 分，退款 1110 分。用同一终值消息再投两次，全部数值不变。</p>
+<h3 id="c11-2">11.2 P0 必测清单</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>操作或故障注入</th>
+<th>断言</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T01</td>
+<td>完整执行标准演示</td>
+<td>三项对账无差异，按单号可回溯</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>同键并发下单 50 次；成功后等报价过期再重试</td>
+<td>只有一个订单 ID；不同请求体同键冲突</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>同一辆车主车用两个有效报价并发建单</td>
+<td>只有一条活动订单，其余返回 ACTIVE_ORDER</td>
+</tr>
+<tr>
+<td>T04</td>
+<td>支付与关闭并发，分别在截止前 1 毫秒和截止时触发</td>
+<td>只有已付待调度或未付关闭，不得已付无单</td>
+</tr>
+<tr>
+<td>T05</td>
+<td>B、C 同时接一单；同司机同时接两单</td>
+<td>每单、每司机、每车有效占用至多一条</td>
+</tr>
+<tr>
+<td>T06</td>
+<td>无邀请、旧轮次、司机改绑后尝试接单</td>
+<td>全部被拒，不产生预占</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>预占成功后丢响应，重试并插入迟到确认</td>
+<td>同 attemptId 只冻结一次，fence 后旧确认不能生效</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>order 已分配，dispatch 尚未更新时终止进程</td>
+<td>扫描恢复为同一司机，不错误退款</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>取消事件先于支付事件、预占请求到达</td>
+<td>任务和资源不复活，资金全退</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>三轮均未接单，故意丢失末轮定时消息</td>
+<td>到期扫描自动关闭，全退且占用归零</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>新位置先到，旧位置和旧绑定随后到达</td>
+<td>地图不回退，过期车不进入新候选</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>到达距离过远、重复确认码、启动与取消同时操作</td>
+<td>不会出现已退款仍开始的新会话</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>运行 300 秒，暂停 60 秒，恢复再运行 456 秒</td>
+<td>交付 12600 Wh，暂停 60 秒不计费</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>RUNNING 期间重启，恢复时已超目标</td>
+<td>最终只记 20000 Wh，收 5000 分，无退款</td>
+</tr>
+<tr>
+<td>T15</td>
+<td>用户、司机、定时任务同时结束，终值早于开始事件</td>
+<td>终值一份、扣电一次、订单不回退</td>
+</tr>
+<tr>
+<td>T16</td>
+<td>相同会话收到两个不同 finalWh 或异常负读数</td>
+<td>拦截冲突并建核验单，已结账不得重复变更</td>
+</tr>
+<tr>
+<td>T17</td>
+<td>模拟退款已成功但本地丢回复</td>
+<td>查同一流水后恢复，不二次退款</td>
+</tr>
+<tr>
+<td>T18</td>
+<td>Broker 停机后恢复，消费者提交后未 ACK 即退出</td>
+<td>outbox 最终送达，重复消费不产生额外流水</td>
+</tr>
+<tr>
+<td>T19</td>
+<td>车主访问他人账单、服务商查看他站车辆、未授权订阅</td>
+<td>拒绝访问且无个人信息泄露</td>
+</tr>
+<tr>
+<td>T20</td>
+<td>推送连接中断后重连，补入旧进度</td>
+<td>HTTP 快照纠正显示，终态不倒退</td>
+</tr>
+<tr>
+<td>T21</td>
+<td>正好剩安全电量、刚好可预占和少 1 Wh</td>
+<td>边界准确，安全余量不穿透</td>
+</tr>
+<tr>
+<td>T22</td>
+<td>0 Wh、10 Wh、目标量、目标量加 1 Wh</td>
+<td>分别全退、收 2002 分、全收、转核验</td>
+</tr>
+</tbody></table></div>
+<h3 id="c11-3">11.3 性能与证据</h3>
+<p>先以 1、10、50 并发逐级验证附近检索、下单与抢单。独立测试“同一热点任务争用”和“不同订单正常成交”。固定机器规格、数据规模和定位刷新频率，预热 1 分钟、采集 5 分钟、重复 3 次。记录 P50/P95/P99、成功吞吐、业务拒绝数、系统错误率、锁等待及积压恢复时间。业务冲突与 5xx 分开算。</p>
+<p>初步预算为本机 1 万个模拟位置、10 并发附近查询 P95 小于 300 毫秒，排除外部地图耗时。作为优化参考，实测后按环境校准。重复收费、重复分配和错误扣电为零容忍项。交付 <code>tests/reports/</code> 下的脚本版本、机器说明、失败样本、原始统计与对账报告，未运行的测试不记为通过。</p>
+</section><section id="c12"><h2><small>12</small>实施计划与项目管理</h2><h3 id="c12-1">12.1 单人迭代排期</h3>
+<p>下列为单人专注开发的估算，不含等待外部账号或真实硬件时间。按前后依赖排期，每阶段都包含页面、接口、测试和演示，不把联调集中到最后一天。</p>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th align="right">工时</th>
+<th>依赖</th>
+<th>当期交付与过关条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M0 工程可启动</td>
+<td align="right">3～4 人日</td>
+<td>本手册</td>
+<td>依赖锁定、五库隔离、网关到 user 的健康链路，空环境可复建</td>
+</tr>
+<tr>
+<td>M1 有车可查</td>
+<td align="right">5～7 人日</td>
+<td>M0</td>
+<td>四角色身份、站点与绑定、定位和筛选，A/E 被拒，B/C 入围，T11、T19 基础权限</td>
+</tr>
+<tr>
+<td>M2 有单可付</td>
+<td align="right">4～6 人日</td>
+<td>M1</td>
+<td>报价、订单、模拟支付、取消、可靠发消息，T02～T04</td>
+</tr>
+<tr>
+<td>M3 能安全接单</td>
+<td align="right">6～8 人日</td>
+<td>M2</td>
+<td>多轮邀请、资源预占、确认与封闭、故障补偿，T05～T10、T21</td>
+</tr>
+<tr>
+<td>M4 能交付并结清</td>
+<td align="right">6～8 人日</td>
+<td>M3</td>
+<td>到达确认、充电会话、计量恢复、退款和电量结清，T01、T12～T17、T22</td>
+</tr>
+<tr>
+<td>M5 能证明可靠</td>
+<td align="right">5～7 人日</td>
+<td>M4</td>
+<td>实时跟踪、异常台、消息故障演练、压测与部署，T18～T20 及全部回归</td>
+</tr>
+</tbody></table></div>
+<p>合计 <strong>29～40 人日</strong>，另预留约 20% 风险缓冲。第一笔完整模拟交易在 M4 验收。进度不足时优先降级地图样式、实时推送和统计，保留权限、幂等、计量、对账与异常恢复。</p>
+<h3 id="c12-2">12.2 首轮任务单</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>任务</th>
+<th>前置</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FC-001</td>
+<td>创建独立 Maven 聚合工程，锁定兼容版本，配置编码和测试插件</td>
+<td>无</td>
+<td>依赖树、空工程构建记录</td>
+</tr>
+<tr>
+<td>FC-002</td>
+<td>创建本地依赖编排和配置模板</td>
+<td>无</td>
+<td>中间件健康截图或脚本输出，仓库无密钥</td>
+</tr>
+<tr>
+<td>FC-003</td>
+<td>五库最小权限与版本迁移约定</td>
+<td>FC-002</td>
+<td>各账号仅可访问本库，重复初始化不损坏数据</td>
+</tr>
+<tr>
+<td>FC-004</td>
+<td>统一错误码、Trace、身份校验与时间接口</td>
+<td>FC-001</td>
+<td>网关鉴权和越权单测</td>
+</tr>
+<tr>
+<td>FC-005</td>
+<td>建 user 与 gateway 最小纵向流程</td>
+<td>FC-003、004</td>
+<td>注册登录、读取本人档案、拒绝跨用户请求</td>
+</tr>
+<tr>
+<td>FC-006</td>
+<td>预置四角色和五辆车、固定时钟、地图适配器</td>
+<td>FC-005</td>
+<td>无外部地图也可重放样本</td>
+</tr>
+<tr>
+<td>FC-007</td>
+<td>运力台、绑定、上线、位置和候选查询</td>
+<td>FC-006</td>
+<td>按 T11 验证，提供候选过滤样本</td>
+</tr>
+<tr>
+<td>FC-008</td>
+<td>M0 复跑离线与 Nacos 两种测试，M1 用 fleet 双实例复验</td>
+<td>FC-001、002</td>
+<td>核对命名空间隔离、鉴权、配置更新、负载分配、故障实例摘除和重连</td>
+</tr>
+<tr>
+<td>FC-009</td>
+<td>配置前后端自动构建、基础契约校验和真实依赖集成测试</td>
+<td>FC-001、003</td>
+<td>干净检出可构建，测试库与开发库隔离，保留报告和精确依赖清单</td>
+</tr>
+</tbody></table></div>
+<p>每次只推进一条可演示业务路径。一个任务完成至少提交实现、迁移或配置差异、自动化验证、异常分支说明及必要文档变更。每个里程碑记录已通过用例、未解缺陷、延期原因和下一步。</p>
+<h3 id="c12-3">12.3 风险与变更控制</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>风险信号</th>
+<th>项目处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>派单协议反复补丁，出现不确定的订单归属</td>
+<td>暂停扩功能，先跑 T05～T10，逐一核实决议和资源控制行</td>
+</tr>
+<tr>
+<td>地图密钥不可用或配额受限</td>
+<td>切固定坐标与直线 ETA，保留完整演示</td>
+</tr>
+<tr>
+<td>工期超支、页面铺开太多</td>
+<td>四端只做关键任务，P1 移出首发，保留异常入口</td>
+</tr>
+<tr>
+<td>计量、退款或电量任一不平</td>
+<td>阻止发布，保存样本和事件序列，先复现后修复</td>
+</tr>
+<tr>
+<td>新增中间件或第六个业务服务</td>
+<td>先记录现有瓶颈、替代方案、维护成本、退出条件和验证指标</td>
+</tr>
+</tbody></table></div>
+<h3 id="c12-4">12.4 发布与求职演示</h3>
+<ul>
+<li><strong>发布门槛</strong>　全量 P0 用例通过，未解决的重复计费、越权、资源泄漏均为零。新环境能复建，备份及兼容回退演练通过。配置和日志扫查无密钥与真实个人信息。</li>
+<li><strong>五分钟演示</strong>　第一分钟定位并解释最近车辆未入选；第二分钟两司机同时接单；第三分钟出发、签到、确认；第四分钟通过测试钟推进到 12.6 kWh 并停止；第五分钟展示退款、电量账和重放无副作用。</li>
+<li><strong>技术证据</strong>　保留一张实际调用时序、一份真实压测报告、一条从失败到恢复的订单时间线和一份架构决策记录。简历只写已经实现并可以演示的能力，明确标注模拟设备和模拟支付。</li>
+</ul>
+<h3 id="c12-5">12.5 版本记录</h3>
+<div class="sheet" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>范围</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.0</td>
+<td>五个业务域、单城市即时补电、模拟支付和计量、资源补偿、端到端验收</td>
+<td>设计基线，待开发</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>增加分层技术架构、服务依赖、版本矩阵、部署、质量与兼容性验证</td>
+<td>架构选型，待 M0 实测</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>固定 Java 核心版本，首版采用静态服务发现，新增可复跑的网关和 MVC 检查</td>
+<td>两项本地兼容性检查通过，完整联调待实施</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>对齐 Alibaba 兼容分支，恢复 Nacos 注册和配置，保留隔离离线测试</td>
+<td>网关与 MVC 两种模式共四项检查通过，完整业务联调待实施</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>FC-001 独立 Maven 工程、六个服务入口、前端与本地启动脚本</td>
+<td>可验证网关到用户服务的健康链路，五库和中间件待接入</td>
+</tr>
+</tbody></table></div>
+<p>后续规范变更写入 <code>docs/decisions/</code>，至少记录背景、采用方案、影响接口、数据迁移、回退方法与替换的验收用例。变更先更新规范源，再生成阅读版。</p>
+</section>
+<footer>FLASHCHARGE　·　设计基线 V1.4　·　源文档 README.md</footer></main>
+<script>
+const q=document.querySelector('#q'),m=document.querySelector('#matches'),menu=document.querySelector('#menu');
+const nav=[...document.querySelectorAll('nav a')],sections=[...document.querySelectorAll('section')];
+const blocks=[...document.querySelectorAll('main p,main li,main tr,main h2,main h3,main pre,.arch strong,.arch b')];
+blocks.forEach((el,i)=>{if(!el.id)el.id='line'+i});
+function panel(on){document.body.classList.toggle('open',on);menu.setAttribute('aria-expanded',String(on))}
+menu.onclick=()=>panel(!document.body.classList.contains('open'));
+document.querySelector('aside').onclick=e=>{if(e.target.closest('a'))panel(false)};
+document.querySelector('main').onclick=()=>panel(false);
+document.querySelector('#print').onclick=()=>window.print();
+q.oninput=()=>{
+ m.replaceChildren();const needle=q.value.trim().toLowerCase();if(!needle)return;
+ const matches=blocks.filter(el=>el.textContent.toLowerCase().includes(needle));
+ m.append('共 '+matches.length+' 处'+(matches.length>40?'，显示前 40 处':''));
+ for(const el of matches.slice(0,40)){
+ const a=document.createElement('a'),t=el.textContent.trim(),i=t.toLowerCase().indexOf(needle);
+ const label=document.createElement('small');label.textContent=el.closest('section')?.querySelector('h2').textContent||'概览';
+ const mark=document.createElement('mark');mark.textContent=t.slice(i,i+needle.length);
+ a.href='#'+el.id;a.append(label,t.slice(Math.max(0,i-10),i),mark,t.slice(i+needle.length,i+needle.length+24));m.append(a);
+ }};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false);if(e.key==='/'&&document.activeElement!==q){e.preventDefault();panel(true);q.focus()}});
+function update(){
+ const ratio=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ document.querySelector('#progress').style.width=(ratio*100)+'%';
+ const idx=sections.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.33);
+ nav.forEach((a,i)=>a.classList.toggle('on',i===idx));
+}
+window.addEventListener('scroll',update,{passive:true});update();
+</script></body></html>

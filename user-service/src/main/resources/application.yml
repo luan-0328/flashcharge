@@ -1,0 +1,23 @@
+server:
+  address: 127.0.0.1
+  port: 8101
+
+spring:
+  application:
+    name: user
+  profiles:
+    default: local
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
