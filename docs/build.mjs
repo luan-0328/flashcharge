@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const {marked}=createRequire(import.meta.url)('marked');
 const root=fileURLToPath(new URL('../',import.meta.url));
-const source=readFileSync(root+'README.md','utf8').replaceAll('\r','');
+const source=readFileSync(root+'code_artifact.md','utf8').replaceAll('\r','');
 const version=source.match(/FlashCharge · (V[\d.]+)/)[1];
 const digest=createHash('sha256').update(source).digest('hex');
 const parts=source.split(/^## /m);
@@ -97,7 +97,7 @@ mark{background:none}code{white-space:normal}pre code{white-space:pre-wrap}foote
 <nav>${toc.join('')}</nav></aside>
 <main><header><span>FLASHCHARGE　/　${version}</span><a href="#c03">技术架构</a><button id="print">打印或存为 PDF</button></header>
 <h1>闪充到家项目开发手册</h1>${marked.parse(intro)}${sections}
-<footer>FLASHCHARGE　·　设计基线 ${version}　·　源文档 README.md</footer></main>
+<footer>FLASHCHARGE　·　设计基线 ${version}　·　源文档 code_artifact.md</footer></main>
 <script>
 const q=document.querySelector('#q'),m=document.querySelector('#matches'),menu=document.querySelector('#menu');
 const nav=[...document.querySelectorAll('nav a')],sections=[...document.querySelectorAll('section')];

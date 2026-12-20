@@ -6,3 +6,5 @@ dist/
 !.env.example
 *.local
 *.log
+.local/
+.idea/

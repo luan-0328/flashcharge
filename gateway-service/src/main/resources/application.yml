@@ -1,6 +1,7 @@
 server:
   address: 127.0.0.1
   port: 8080
+  forward-headers-strategy: none
 
 spring:
   application:
@@ -11,6 +12,9 @@ spring:
     exclude: org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration
 
 management:
+  health:
+    redis:
+      enabled: false
   endpoints:
     web:
       discovery:
@@ -48,3 +52,28 @@ spring:
                 - Method=GET
               filters:
                 - SetPath=/actuator/health
+
+---
+spring:
+  config:
+    activate:
+      on-profile: auth
+  data:
+    redis:
+      url: ${REDIS_URL:redis://127.0.0.1:6379}
+      connect-timeout: 1s
+      timeout: 1s
+
+flashcharge:
+  auth:
+    jwt-public-key: ${JWT_PUBLIC_KEY}
+
+management:
+  health:
+    redis:
+      enabled: true
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,redis
